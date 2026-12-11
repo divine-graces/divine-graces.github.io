@@ -187,7 +187,7 @@
       document.getElementById('summarySection').style.display = 'block';
 
       // Current class subjects
-      const subjects = getSubjectsForClass(studentData.currentClass);
+      const subjects = await getSubjectsForClass(studentData.currentClass);
       document.getElementById('currentClassLabel').textContent = `(${studentData.currentClass})`;
       document.getElementById('subjectGrid').innerHTML = subjects.map(s =>
         `<div class="subject-pill"><span class="dot"></span>${s}</div>`).join('');
@@ -212,7 +212,7 @@
     const classes = [...new Set(allResults.filter(r => r.session===sess).map(r => r.className))].sort();
     const selCls = document.getElementById('selClass');
     selCls.innerHTML = classes.length
-      ? classes.map(c => `<option>${c}</option>`).join('')
+      ? classes.map(c => { const rr = allResults.find(r => r.session===sess && r.className===c); const lbl = rr && rr.originalClassName && rr.originalClassName!==c ? `${c} (formerly ${rr.originalClassName})` : c; return `<option value="${c}">${lbl}</option>`; }).join('')
       : `<option value="">—</option>`;
   }
 
@@ -230,7 +230,7 @@
       return;
     }
 
-    const isLower = isNurseryOrLowerPrimary(cls);
+    const isLower = result.gradeScale ? result.gradeScale === 'lower' : isNurseryOrLowerPrimary(cls);
     if (isLower) {
       container.innerHTML = `
         <div class="stat-card"><div class="stat-card__value">${result.daysAttended||'—'}</div><div class="stat-card__label">Days Attended</div></div>

@@ -170,6 +170,10 @@
 
       <!-- Class grid view (default) -->
       <div id="classGridView">
+        <div style="margin-bottom:16px;">
+          <input class="form-control" id="globalSearch" placeholder="Search any student in any class (name or ID)..." oninput="renderGlobalSearch()" autocomplete="off"/>
+        </div>
+        <div class="card" id="globalResults" style="display:none;margin-bottom:16px;"></div>
         <div class="class-grid" id="classGrid">
           <div style="padding:30px;text-align:center;color:var(--text-muted);">Loading...</div>
         </div>
@@ -601,6 +605,103 @@
         <p>No results exist for that class, session and term combination.</p>
       </div>
 
+
+      <!-- ══ Duplicate students ══ -->
+      <div class="card" style="margin-bottom:18px;border-left:4px solid #2d7a4f;">
+        <div class="card-header"><h3>Duplicate Students</h3></div>
+        <div class="card-body">
+          <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px;">
+            New students are now blocked if a student with the same name already exists (word order, capitals and accents are ignored).
+            Run this scan once to protect all existing students and to list names that already appear twice.
+            It changes nothing except marking each student as protected.
+          </p>
+          <button class="btn btn-primary" id="dpBtn" onclick="dpScan()">Scan &amp; protect students</button>
+          <div id="dpOut" style="margin-top:16px;font-size:.88rem;"></div>
+        </div>
+      </div>
+
+      <!-- ══ Transfer results ══ -->
+      <div class="card" id="xfCard" style="margin-bottom:18px;border-left:4px solid var(--primary);">
+        <div class="card-header"><h3>Transfer Results Between Students</h3></div>
+        <div class="card-body">
+          <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px;">
+            Use this when a student's results ended up under the wrong ID (for example a duplicate record).
+            Pick the student who currently has the results and the student who should have them.
+            A result is never overwritten: if the target already has that class, session and term it is skipped.
+          </p>
+          <div class="two-col">
+            <div class="form-group">
+              <label class="form-label">From (has the results now)</label>
+              <input type="text" class="form-control" id="xfSrcSearch" placeholder="Search name or ID" oninput="xfFill('Src')" style="margin-bottom:6px;"/>
+              <select class="form-control" id="xfSrc"><option value="">— select student —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">To (should have the results)</label>
+              <input type="text" class="form-control" id="xfDstSearch" placeholder="Search name or ID" oninput="xfFill('Dst')" style="margin-bottom:6px;"/>
+              <select class="form-control" id="xfDst"><option value="">— select student —</option></select>
+            </div>
+          </div>
+          <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+            <label style="font-size:.88rem;cursor:pointer;"><input type="radio" name="xfMode" value="move" checked/> Move (remove from the first student)</label>
+            <label style="font-size:.88rem;cursor:pointer;"><input type="radio" name="xfMode" value="copy"/> Copy (keep on both)</label>
+            <button class="btn btn-accent btn-sm" onclick="xfLoad()">Load results</button>
+          </div>
+          <p style="font-size:.78rem;color:var(--text-muted);margin:6px 0 12px;">Class positions and averages are not recalculated; each result keeps the figures it already had.</p>
+          <div id="xfBody"></div>
+          <div id="xfActions" style="display:none;margin-top:14px;">
+            <button class="btn btn-danger" id="xfBtn" onclick="xfExecute()">Confirm transfer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ Class name correction ══ -->
+      <div class="card" style="margin-bottom:18px;border-left:4px solid var(--accent);">
+        <div class="card-header"><h3>Class Name Correction (restructure)</h3></div>
+        <div class="card-body">
+          <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px;">
+            After the class renaming, old results still show the old class name. This shows them under the new name,
+            labelled <em>(formerly old name)</em>, so parents can match them to old report cards.
+            Scores, positions and the grading scale they were graded under are not changed.
+          </p>
+          <div class="two-col">
+            <div class="form-group">
+              <label class="form-label">Class name on the results now</label>
+              <input type="text" class="form-control" id="rlFrom" list="rlFromList" placeholder="e.g. Basic 3"/>
+              <datalist id="rlFromList"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Show them as</label>
+              <select class="form-control" id="rlTo"><option value="">— Select Class —</option></select>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label class="form-label">Session (blank = every session)</label>
+              <input type="text" class="form-control" id="rlSession" placeholder="e.g. 2025/2026"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Terms</label>
+              <div style="display:flex;gap:16px;padding-top:8px;font-size:.88rem;">
+                <label><input type="checkbox" class="rl-term" value="Term 1" checked/> Term 1</label>
+                <label><input type="checkbox" class="rl-term" value="Term 2" checked/> Term 2</label>
+                <label><input type="checkbox" class="rl-term" value="Term 3" checked/> Term 3</label>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-accent" onclick="rlPreview()"><svg class="icon-svg" aria-hidden="true"><use href="#ic-search"/></svg> Preview affected results</button>
+          <div id="rlBody" style="margin-top:16px;"></div>
+          <div id="rlActions" style="display:none;margin-top:14px;">
+            <button class="btn btn-danger" id="rlBtn" onclick="rlExecute()">Confirm change</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ Recent result changes ══ -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header"><h3>Recent changes (transfers &amp; class corrections)</h3></div>
+        <div class="card-body"><div id="resultLogs" style="font-size:.88rem;color:var(--text-muted);">Loading…</div></div>
+      </div>
+
     </div>
 
     <!-- ══ SCHEME ══ -->
@@ -980,7 +1081,7 @@ function switchTab(tab) {
   if (tab === 'results') resetTermPicker();
 
   // Populate tfClass when switching to termfix
-  if (tab === 'termfix') { populateTermFixClasses(); initPromotions(); }
+  if (tab === 'termfix') { populateTermFixClasses(); initPromotions(); initResultTools(); }
   // Init review tab
   if (tab === 'review') initReviewTab();
 
@@ -1001,7 +1102,7 @@ async function loadAllStudents() {
   }
   const snap = await query.get();
   allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  if (currentRole === 'headteacher') renderClassGrid();
+  if (currentRole === 'headteacher') { renderClassGrid(); renderGlobalSearch(); }
   else {
     _activeClass = currentClassName;
     renderStudentList();
@@ -1078,6 +1179,7 @@ function renderStudentList() {
 function openAddStudent() {
   editingStudentId = null;
   studentModalStep = 'form';
+  window._allowSameNameFor = null;
   document.getElementById('studentModalTitle').textContent = 'Add New Student';
   ['sFullName','sAge','sYear'].forEach(id => document.getElementById(id).value='');
   document.getElementById('sGender').value='';
@@ -1132,7 +1234,12 @@ async function saveStudent() {
   // If editing, skip ID generation
   if (editingStudentId) {
     try {
-      await db.collection('students').doc(editingStudentId).update({ fullName:name, gender, age:Number(age), currentClass:cls, yearRegistered:year });
+      try {
+        await updateStudentAtomic(editingStudentId, { fullName:name, gender, age:Number(age), currentClass:cls, yearRegistered:year });
+      } catch (err) {
+        if (err && err.code === 'duplicate') { alert(await dupMessage(err.existingId)); return; }
+        throw err;
+      }
       showToast(`${name} updated.`);
       closeModal('studentModal');
       await loadAllStudents();
@@ -1144,6 +1251,18 @@ async function saveStudent() {
   // Step 1: show preview
   if (studentModalStep === 'form') {
     try {
+      // Duplicate check BEFORE showing an ID
+      const dup = await findDuplicateByName(name);
+      window._allowSameNameFor = null;
+      if (dup) {
+        const msg = `${dup.fullName} already exists (ID ${dup.id}, class ${dup.currentClass}).`;
+        if (currentRole !== 'headteacher') {
+          alert(msg + '\n\nDo not create them again. If this is a different child with the same name, ask the head teacher to add them.');
+          return;
+        }
+        if (!confirm(msg + '\n\nIs this a DIFFERENT child with the same name?\n\nOK = create anyway.  Cancel = stop.')) return;
+        window._allowSameNameFor = nameKeyOf(name);
+      }
       // Preview the ID (but don't consume the counter yet)
       const counterSnap = await db.collection('id_counters').doc(String(year)).get();
       const nextSerial = ((counterSnap.exists ? counterSnap.data().count : 0) + 1);
@@ -1162,20 +1281,19 @@ async function saveStudent() {
 
   // Step 2: actually save
   try {
-    const newId = await generateStudentId(year);
-    const serial = serialFromId(newId);
-    const pin    = generatePin(serial, year);
-
-    await db.collection('students').doc(newId).set({
-      fullName: name, gender, age: Number(age),
-      currentClass: cls, yearRegistered: year, pin,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    const { id: newId, pin } = await createStudentAtomic({
+      name, gender, age, cls, year,
+      allowSameName: window._allowSameNameFor === nameKeyOf(name)
     });
+    window._allowSameNameFor = null;
     showToast(`${name} added! ID: ${newId} · PIN: ${pin}`);
     closeModal('studentModal');
     await loadAllStudents();
     if (_activeClass) openClassStudents(_activeClass);
-  } catch(e) { showToast('Error saving student.','error'); console.error(e); }
+  } catch(e) {
+    if (e && e.code === 'duplicate') { alert(await dupMessage(e.existingId)); }
+    else { showToast('Error saving student.','error'); console.error(e); }
+  }
 }
 
 async function deleteStudent(id, name) {
@@ -1183,6 +1301,15 @@ async function deleteStudent(id, name) {
   try {
     // Delete student record
     await db.collection('students').doc(id).delete();
+    // Release the name key so the name is free again
+    try {
+      const stu = allStudents.find(s => s.id === id);
+      if (stu && stu.keyId) {
+        const kr = db.collection('student_keys').doc(stu.keyId);
+        const ks = await kr.get();
+        if (ks.exists && ks.data().studentId === id) await kr.delete();
+      }
+    } catch (ke) { console.warn('key release failed', ke); }
 
     // Delete all result documents belonging to this student
     const snap = await db.collection('results').where('studentId', '==', id).get();
@@ -2784,6 +2911,588 @@ async function undoPromotion(logId) {
 function cancelTermFix() {
   _tfResults = [];
   document.getElementById('tfPreviewCard').style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// ADMIN TOOLS v2 — duplicate-student protection, result transfer,
+// class-name correction. Head teacher only (lives in the Admin Tools tab).
+// Data-layer functions (no DOM) are at the top so they can be tested.
+// ══════════════════════════════════════════════════════════════════════
+
+const _ts = () => firebase.firestore.FieldValue.serverTimestamp();
+const _adminEmail = () => (auth.currentUser && auth.currentUser.email) || '';
+const _$ = id => document.getElementById(id);
+
+// ── Name key: the identity used to detect "same student created twice" ──
+// Lower-case, accents stripped, punctuation removed, words SORTED, so
+// "Okeke Chinedu", "chinedu okeke" and "Chinedu  Okeke." all give the same key.
+function nameKeyOf(name) {
+  const base = String(name || '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[-_]/g, ' ')
+    .replace(/[^a-z0-9\s]/g, '')
+    .trim();
+  if (!base) return '';
+  return base.split(/\s+/).sort().join('-');
+}
+
+// Result document ids always follow this pattern (same as the existing save code)
+function resultDocId(studentId, className, session, term) {
+  return `${studentId}_${className}_${session}_${term}`.replace(/[\s/]/g, '_');
+}
+
+// ── Duplicate lookup (used at the preview step, before an ID is shown) ──
+async function findDuplicateByName(name) {
+  const base = nameKeyOf(name);
+  if (!base) return null;
+  const kRef = db.collection('student_keys').doc(base);
+  const k = await kRef.get();
+  if (!k.exists) return null;
+  const sid = k.data().studentId;
+  const s = await db.collection('students').doc(sid).get();
+  if (!s.exists) {            // stale key from a deleted student: release it
+    try { await kRef.delete(); } catch (e) { console.warn(e); }
+    return null;
+  }
+  return { id: sid, fullName: s.data().fullName, currentClass: s.data().currentClass };
+}
+
+async function dupMessage(existingId) {
+  let who = existingId;
+  try {
+    const s = await db.collection('students').doc(existingId).get();
+    if (s.exists) who = `${s.data().fullName} (ID ${existingId}, class ${s.data().currentClass})`;
+  } catch (e) { /* ignore */ }
+  return `This student already exists:\n\n${who}\n\nDo not create them again. Find the existing record, or ask the head teacher if this is a different child with the same name.`;
+}
+
+// ── Create a student atomically ──
+// One transaction does: bump the ID counter, claim the name key, create the
+// student. Two teachers saving at the same moment can no longer overwrite each
+// other, and a second "John Doe" is refused unless allowSameName is set.
+async function createStudentAtomic({ name, gender, age, cls, year, allowSameName }) {
+  const base = nameKeyOf(name);
+  if (!base) throw new Error('Enter a valid name.');
+  const counterRef = db.collection('id_counters').doc(String(year));
+  const baseKeyRef = db.collection('student_keys').doc(base);
+
+  return db.runTransaction(async tx => {
+    const cSnap = await tx.get(counterRef);
+    const kSnap = await tx.get(baseKeyRef);
+
+    let n = (cSnap.exists ? (cSnap.data().count || 0) : 0) + 1;
+    // Self-heal if the counter is behind: skip IDs that already exist.
+    let guard = 0;
+    while (guard++ < 30) {
+      const probe = await tx.get(db.collection('students').doc(`DGS-${String(n).padStart(3, '0')}-${year}`));
+      if (!probe.exists) break;
+      n++;
+    }
+    const newId = `DGS-${String(n).padStart(3, '0')}-${year}`;
+
+    let keyId = base;
+    if (kSnap.exists) {
+      if (!allowSameName) {
+        const e = new Error('DUPLICATE'); e.code = 'duplicate'; e.existingId = kSnap.data().studentId; throw e;
+      }
+      keyId = `${base}~${newId}`;
+    }
+    const pin = generatePin(n, year);
+
+    tx.set(counterRef, { count: n });
+    tx.set(db.collection('student_keys').doc(keyId), {
+      nameKey: base, studentId: newId, fullName: name, createdAt: _ts()
+    });
+    tx.set(db.collection('students').doc(newId), {
+      fullName: name, gender, age: Number(age),
+      currentClass: cls, yearRegistered: year, pin,
+      nameKey: base, keyId,
+      createdAt: _ts()
+    });
+    return { id: newId, pin };
+  });
+}
+
+// ── Edit a student; if the NAME changes, move the name key with it ──
+async function updateStudentAtomic(id, fields) {
+  const base = nameKeyOf(fields.fullName);
+  if (!base) throw new Error('Enter a valid name.');
+  const sRef = db.collection('students').doc(id);
+
+  return db.runTransaction(async tx => {
+    const sSnap = await tx.get(sRef);
+    if (!sSnap.exists) throw new Error('Student not found.');
+    const cur = sSnap.data();
+    const nameChanged = nameKeyOf(cur.fullName) !== base;
+
+    if (!nameChanged) { tx.update(sRef, { ...fields }); return; }
+
+    const newKeyRef = db.collection('student_keys').doc(base);
+    const newKey = await tx.get(newKeyRef);
+    let oldKeyRef = null, oldKey = null;
+    if (cur.keyId) { oldKeyRef = db.collection('student_keys').doc(cur.keyId); oldKey = await tx.get(oldKeyRef); }
+
+    if (newKey.exists && newKey.data().studentId !== id) {
+      const e = new Error('DUPLICATE'); e.code = 'duplicate'; e.existingId = newKey.data().studentId; throw e;
+    }
+    if (oldKeyRef && oldKey.exists && oldKey.data().studentId === id) tx.delete(oldKeyRef);
+    if (!newKey.exists) {
+      tx.set(newKeyRef, { nameKey: base, studentId: id, fullName: fields.fullName, createdAt: _ts() });
+    }
+    tx.update(sRef, { ...fields, nameKey: base, keyId: base });
+  });
+}
+
+// ── Building the new result documents ──
+function scaleOfClass(cls) { return isNurseryOrLowerPrimary(cls) ? 'lower' : 'upper'; }
+
+// Transfer: same result, different student
+function transferData(r, srcId, dstId) {
+  const d = { ...r }; delete d.id;
+  d.studentId = dstId;
+  d.transferredFrom = srcId;
+  d.transferredAt = _ts();
+  return d;
+}
+
+// Relabel: same result, new class name. The grading scale / layout it was
+// graded under is FROZEN on the document so it is never silently regraded.
+function relabelData(r, toClass, by) {
+  const d = { ...r }; delete d.id;
+  d.originalClassName = r.originalClassName || r.className;
+  d.gradeScale = r.gradeScale || scaleOfClass(r.className);
+  d.className = toClass;
+  d.relabelledAt = _ts();
+  d.relabelledBy = by || '';
+  return d;
+}
+
+// Writes moves in batches. Each batch does "create new + delete old"
+// together, so a result is never half-moved.
+// move = { fromId, toId, data, deleteOld }
+async function commitResultMoves(moves) {
+  const CHUNK = 150; // 2 ops each, stays well under the 500-op batch limit
+  for (let i = 0; i < moves.length; i += CHUNK) {
+    const batch = db.batch();
+    moves.slice(i, i + CHUNK).forEach(m => {
+      batch.set(db.collection('results').doc(m.toId), m.data);
+      if (m.deleteOld) batch.delete(db.collection('results').doc(m.fromId));
+    });
+    await batch.commit();
+  }
+}
+
+// Drops moves whose destination doc already exists (never overwrite)
+async function splitFreeTargets(moves) {
+  const ok = [], skipped = [];
+  for (const m of moves) {
+    const snap = await db.collection('results').doc(m.toId).get();
+    (snap.exists ? skipped : ok).push(m);
+  }
+  return { ok, skipped };
+}
+
+// Undo a logged operation. Returns { restored, skipped }.
+async function revertResultLog(log) {
+  const moves = []; let skipped = 0;
+  for (const p of (log.pairs || [])) {
+    const toSnap = await db.collection('results').doc(p.to).get();
+    if (!toSnap.exists) { skipped++; continue; }            // already changed/removed since
+    if (log.kind === 'transfer' && log.mode === 'copy') {   // copy: just remove the copy
+      moves.push({ fromId: p.to, toId: p.to, data: null, deleteOld: true, onlyDelete: true });
+      continue;
+    }
+    const fromSnap = await db.collection('results').doc(p.from).get();
+    if (fromSnap.exists) { skipped++; continue; }           // something re-created the original
+    const d = { ...toSnap.data() };
+    if (log.kind === 'transfer') {
+      d.studentId = log.srcId; delete d.transferredFrom; delete d.transferredAt;
+    } else { // relabel
+      d.className = log.fromClass;
+      if (!p.hadMeta) { delete d.originalClassName; delete d.gradeScale; }
+      delete d.relabelledAt; delete d.relabelledBy;
+    }
+    moves.push({ fromId: p.to, toId: p.from, data: d, deleteOld: true });
+  }
+  // apply
+  const CHUNK = 150;
+  for (let i = 0; i < moves.length; i += CHUNK) {
+    const batch = db.batch();
+    moves.slice(i, i + CHUNK).forEach(m => {
+      if (!m.onlyDelete) batch.set(db.collection('results').doc(m.toId), m.data);
+      batch.delete(db.collection('results').doc(m.fromId));
+    });
+    await batch.commit();
+  }
+  return { restored: moves.length, skipped };
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// UI
+// ══════════════════════════════════════════════════════════════════════
+let _toolsReady = false;
+let _xfRows = [];     // source results shown in the transfer table
+let _rlRows = [];     // results shown in the relabel table
+let _resultLogs = [];
+
+function previousSession() {
+  const m = getCurrentSession().match(/(\d{4})\/(\d{4})/);
+  return m ? `${+m[1] - 1}/${+m[2] - 1}` : '';
+}
+
+function initResultTools() {
+  if (currentRole !== 'headteacher') return;
+  if (!_toolsReady) {
+    const to = _$('rlTo');
+    CLASSES.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; to.appendChild(o); });
+    const dl = _$('rlFromList');
+    [...CLASSES, 'JSS 1', 'JSS 2', 'JSS 3'].forEach(c => { const o = document.createElement('option'); o.value = c; dl.appendChild(o); });
+    _$('rlSession').value = previousSession();
+    xfFill('Src'); xfFill('Dst');
+    _toolsReady = true;
+  }
+  loadResultLogs();
+}
+
+// ── Duplicate scan ───────────────────────────────────────────────────
+async function dpScan() {
+  const out = _$('dpOut'), btn = _$('dpBtn');
+  btn.disabled = true; out.innerHTML = 'Scanning…';
+  try {
+    const [sSnap, kSnap] = await Promise.all([db.collection('students').get(), db.collection('student_keys').get()]);
+    const students = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const byId = new Map(students.map(s => [s.id, s]));
+    const keys = new Map(kSnap.docs.map(d => [d.id, d.data()]));
+
+    // release keys that belong to students who no longer exist
+    for (const [kid, k] of [...keys]) {
+      if (!byId.has(k.studentId)) { await db.collection('student_keys').doc(kid).delete(); keys.delete(kid); }
+    }
+
+    const groups = new Map();
+    students.forEach(s => {
+      const b = nameKeyOf(s.fullName); if (!b) return;
+      if (!groups.has(b)) groups.set(b, []);
+      groups.get(b).push(s);
+    });
+
+    const toIndex = [], dupGroups = [];
+    for (const [b, members] of groups) {
+      members.sort((x, y) => x.id.localeCompare(y.id));
+      if (members.length === 1) {
+        const s = members[0];
+        if (s.keyId) continue;
+        const holder = keys.get(b);
+        if (holder && holder.studentId !== s.id) dupGroups.push({ base: b, members: [s, byId.get(holder.studentId)] });
+        else toIndex.push({ s, base: b, keyId: b });
+      } else if (!members.every(m => m.keyId)) {
+        dupGroups.push({ base: b, members });
+      }
+    }
+
+    // Protect every unambiguous student (8 per batch keeps rule lookups under the limit)
+    for (let i = 0; i < toIndex.length; i += 8) {
+      const batch = db.batch();
+      toIndex.slice(i, i + 8).forEach(({ s, base, keyId }) => {
+        batch.set(db.collection('student_keys').doc(keyId), { nameKey: base, studentId: s.id, fullName: s.fullName, createdAt: _ts() });
+        batch.update(db.collection('students').doc(s.id), { nameKey: base, keyId });
+      });
+      await batch.commit();
+    }
+
+    // result counts for the duplicate groups
+    for (const g of dupGroups) {
+      for (const m of g.members) {
+        const rs = await db.collection('results').where('studentId', '==', m.id).get();
+        m._results = rs.size;
+      }
+    }
+
+    await loadAllStudents();
+    _dpGroups = dupGroups;
+    out.innerHTML = `<p style="margin-bottom:10px;"><strong>${students.length}</strong> students checked. <strong>${toIndex.length}</strong> newly protected against duplicates.
+      <strong>${dupGroups.length}</strong> name${dupGroups.length !== 1 ? 's' : ''} appear more than once.</p>` +
+      dupGroups.map((g, gi) => `
+        <div style="border:1px solid var(--border);border-radius:8px;margin-bottom:12px;overflow:hidden;">
+          <div style="background:#fff8ec;padding:8px 14px;font-size:.82rem;font-weight:700;color:#7a5000;">Same name: ${escapeHtml(g.members[0].fullName)}</div>
+          ${g.members.map(m => `
+            <div style="display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--border);flex-wrap:wrap;">
+              <div style="flex:1;min-width:200px;">
+                <div style="font-weight:600;font-size:.9rem;">${escapeHtml(m.fullName)} <span style="font-weight:400;color:var(--text-muted);">· ${escapeHtml(m.id)}</span></div>
+                <div style="font-size:.78rem;color:var(--text-muted);">${escapeHtml(m.currentClass || '')} · age ${m.age ?? '—'} · reg ${m.yearRegistered ?? '—'} · <strong>${m._results ?? '?'} result(s)</strong></div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="dpMerge(${gi},'${m.id}')">Merge others into this one</button>
+            </div>`).join('')}
+          <div style="padding:9px 14px;border-top:1px solid var(--border);background:var(--bg);display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="dpAcceptSame(${gi})">They are different children, keep both</button>
+          </div>
+        </div>`).join('') +
+      (dupGroups.length ? '<p style="font-size:.8rem;color:var(--text-muted);">To remove a duplicate: merge its results into the record you are keeping first, then delete the empty one from Students, then scan again.</p>' : '');
+  } catch (e) {
+    console.error(e);
+    out.innerHTML = '<span style="color:var(--danger);">Scan failed: ' + escapeHtml(e.message) + '</span>';
+  } finally { btn.disabled = false; }
+}
+let _dpGroups = [];
+
+async function dpAcceptSame(gi) {
+  const g = _dpGroups[gi]; if (!g) return;
+  if (!confirm(`Keep all ${g.members.length} records named "${g.members[0].fullName}" as separate children?`)) return;
+  try {
+    const batch = db.batch();
+    g.members.forEach((m, i) => {
+      if (m.keyId) return;
+      const keyId = i === 0 ? g.base : `${g.base}~${m.id}`;
+      batch.set(db.collection('student_keys').doc(keyId), { nameKey: g.base, studentId: m.id, fullName: m.fullName, createdAt: _ts() });
+      batch.update(db.collection('students').doc(m.id), { nameKey: g.base, keyId });
+    });
+    await batch.commit();
+    showToast('Saved. They are now treated as different children.');
+    dpScan();
+  } catch (e) { console.error(e); showToast('Could not save: ' + e.message, 'error'); }
+}
+
+function dpMerge(gi, keepId) {
+  const g = _dpGroups[gi]; if (!g) return;
+  const other = g.members.find(m => m.id !== keepId);
+  if (!other) return;
+  _$('xfSrcSearch').value = other.id; xfFill('Src'); _$('xfSrc').value = other.id;
+  _$('xfDstSearch').value = keepId;   xfFill('Dst'); _$('xfDst').value = keepId;
+  document.querySelector('input[name=xfMode][value=move]').checked = true;
+  _$('xfCard').scrollIntoView({ behavior: 'smooth' });
+  xfLoad();
+}
+
+// ── Transfer results between students ────────────────────────────────
+function xfFill(which) {
+  const q = (_$('xf' + which + 'Search').value || '').trim().toLowerCase();
+  const sel = _$('xf' + which);
+  const keep = sel.value;
+  const list = allStudents
+    .filter(s => !q || (s.fullName || '').toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
+    .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''))
+    .slice(0, 80);
+  sel.innerHTML = '<option value="">— select student —</option>' + list.map(s =>
+    `<option value="${escapeHtml(s.id)}">${escapeHtml(s.fullName)} · ${escapeHtml(s.id)} · ${escapeHtml(s.currentClass || '')}</option>`).join('');
+  if (keep && list.some(s => s.id === keep)) sel.value = keep;
+}
+
+async function xfLoad() {
+  const src = _$('xfSrc').value, dst = _$('xfDst').value;
+  const body = _$('xfBody');
+  _$('xfActions').style.display = 'none';
+  if (!src || !dst) { body.innerHTML = ''; return showToast('Pick the source and the target student.', 'error'); }
+  if (src === dst) { body.innerHTML = ''; return showToast('Source and target are the same student.', 'error'); }
+  body.textContent = 'Loading…';
+  try {
+    const [sSnap, dSnap] = await Promise.all([
+      db.collection('results').where('studentId', '==', src).get(),
+      db.collection('results').where('studentId', '==', dst).get()
+    ]);
+    const have = new Set(dSnap.docs.map(d => { const x = d.data(); return `${x.className}|${x.session}|${x.term}`; }));
+    _xfRows = sSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.session || '').localeCompare(a.session || '') || (a.className || '').localeCompare(b.className || '') || (a.term || '').localeCompare(b.term || ''));
+    _xfRows.forEach(r => { r._conflict = have.has(`${r.className}|${r.session}|${r.term}`); });
+
+    if (!_xfRows.length) { body.innerHTML = '<p style="color:var(--text-muted);">The source student has no results.</p>'; return; }
+    const sName = allStudents.find(s => s.id === src)?.fullName || src;
+    const dName = allStudents.find(s => s.id === dst)?.fullName || dst;
+    body.innerHTML = `
+      <p style="font-size:.85rem;margin-bottom:8px;"><strong>${escapeHtml(sName)}</strong> (${escapeHtml(src)}) → <strong>${escapeHtml(dName)}</strong> (${escapeHtml(dst)})</p>
+      <div class="table-wrapper"><table>
+        <thead><tr><th><input type="checkbox" checked onchange="document.querySelectorAll('.xf-chk:not(:disabled)').forEach(c=>c.checked=this.checked)"/></th>
+        <th>Session</th><th>Class</th><th>Term</th><th>Average</th><th>Status</th></tr></thead>
+        <tbody>${_xfRows.map((r, i) => `<tr>
+          <td><input type="checkbox" class="xf-chk" data-i="${i}" ${r._conflict ? 'disabled' : 'checked'}/></td>
+          <td>${escapeHtml(r.session)}</td>
+          <td>${escapeHtml(r.className)}${r.originalClassName ? ' <span style="color:var(--text-muted);font-size:.75rem;">(formerly ' + escapeHtml(r.originalClassName) + ')</span>' : ''}</td>
+          <td>${escapeHtml(r.term)}</td><td>${r.average ?? '—'}%</td>
+          <td>${r._conflict ? '<span style="color:var(--danger);font-weight:600;">Target already has this term</span>' : 'Ready'}</td></tr>`).join('')}</tbody>
+      </table></div>`;
+    _$('xfActions').style.display = 'flex';
+  } catch (e) { console.error(e); body.innerHTML = '<span style="color:var(--danger);">Could not load results: ' + escapeHtml(e.message) + '</span>'; }
+}
+
+async function xfExecute() {
+  const src = _$('xfSrc').value, dst = _$('xfDst').value;
+  const mode = document.querySelector('input[name=xfMode]:checked').value; // move | copy
+  const picked = [...document.querySelectorAll('.xf-chk:checked')].map(c => _xfRows[+c.dataset.i]);
+  if (!picked.length) return showToast('Nothing selected.', 'error');
+  const sName = allStudents.find(s => s.id === src)?.fullName || src;
+  const dName = allStudents.find(s => s.id === dst)?.fullName || dst;
+  if (!confirm(`${mode === 'move' ? 'MOVE' : 'COPY'} ${picked.length} result(s)\nfrom ${sName} (${src})\nto ${dName} (${dst})?\n\nYou can undo this from "Recent changes".`)) return;
+
+  const btn = _$('xfBtn'); btn.disabled = true;
+  try {
+    const moves = picked.map(r => ({
+      fromId: r.id,
+      toId: resultDocId(dst, r.className, r.session, r.term),
+      data: transferData(r, src, dst),
+      deleteOld: mode === 'move'
+    }));
+    const { ok, skipped } = await splitFreeTargets(moves);
+    if (ok.length) {
+      await commitResultMoves(ok);
+      await db.collection('result_logs').add({
+        kind: 'transfer', mode, srcId: src, dstId: dst, srcName: sName, dstName: dName,
+        pairs: ok.map(m => ({ from: m.fromId, to: m.toId })),
+        count: ok.length, by: _adminEmail(), at: _ts(), undone: false
+      });
+    }
+    showToast(`${ok.length} result(s) ${mode === 'move' ? 'moved' : 'copied'}.` + (skipped.length ? ` ${skipped.length} skipped (already exist on target).` : ''));
+    await xfLoad();
+    loadResultLogs();
+  } catch (e) { console.error(e); showToast('Transfer failed: ' + e.message, 'error'); }
+  finally { btn.disabled = false; }
+}
+
+// ── Class-name correction ────────────────────────────────────────────
+async function rlPreview() {
+  const from = _$('rlFrom').value.trim();
+  const to = _$('rlTo').value;
+  const session = normaliseSession(_$('rlSession').value.trim());
+  const terms = [...document.querySelectorAll('.rl-term:checked')].map(c => c.value);
+  if (!from) return showToast('Enter the class name the results currently show.', 'error');
+  if (!to) return showToast('Choose the correct class name.', 'error');
+  if (from === to) return showToast('FROM and TO are the same.', 'error');
+  if (!terms.length) return showToast('Tick at least one term.', 'error');
+  _$('rlSession').value = session;
+  const body = _$('rlBody'); _$('rlActions').style.display = 'none'; body.textContent = 'Loading…';
+  try {
+    let q = db.collection('results').where('className', '==', from);
+    if (session) q = q.where('session', '==', session);
+    const snap = await q.get();
+    _rlRows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => terms.includes(r.term))
+      .sort((a, b) => (b.session || '').localeCompare(a.session || '') || (a.studentId || '').localeCompare(b.studentId || ''));
+
+    let tq = db.collection('results').where('className', '==', to);
+    if (session) tq = tq.where('session', '==', session);
+    const have = new Set((await tq.get()).docs.map(d => { const x = d.data(); return `${x.studentId}|${x.session}|${x.term}`; }));
+    _rlRows.forEach(r => { r._conflict = have.has(`${r.studentId}|${r.session}|${r.term}`); });
+
+    if (!_rlRows.length) { body.innerHTML = '<p style="color:var(--text-muted);">No results found for that class, session and terms.</p>'; return; }
+    const scaleNote = _rlRows.some(r => (r.gradeScale || scaleOfClass(r.className)) !== scaleOfClass(to));
+    body.innerHTML = `
+      <div style="background:#eef6ff;border:1px solid #cce3ff;border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:.85rem;">
+        These results will be shown as <strong>${escapeHtml(to)}</strong> with a note <em>(formerly ${escapeHtml(from)})</em>.
+        Their scores, positions and <strong>grading scale stay exactly as they were graded</strong>${scaleNote ? ` — they will keep the ${scaleOfClass(from)}-school scale even though ${escapeHtml(to)} normally uses the ${scaleOfClass(to)}-school one` : ''}.
+      </div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th><input type="checkbox" checked onchange="document.querySelectorAll('.rl-chk:not(:disabled)').forEach(c=>c.checked=this.checked)"/></th>
+        <th>Student</th><th>Session</th><th>Term</th><th>Average</th><th>Change</th></tr></thead>
+        <tbody>${_rlRows.map((r, i) => {
+          const n = allStudents.find(s => s.id === r.studentId)?.fullName || r.studentId;
+          return `<tr><td><input type="checkbox" class="rl-chk" data-i="${i}" ${r._conflict ? 'disabled' : 'checked'}/></td>
+            <td>${escapeHtml(n)}</td><td>${escapeHtml(r.session)}</td><td>${escapeHtml(r.term)}</td><td>${r.average ?? '—'}%</td>
+            <td>${r._conflict ? '<span style="color:var(--danger);font-weight:600;">Already a result under ' + escapeHtml(to) + '</span>' : escapeHtml(from) + ' → ' + escapeHtml(to)}</td></tr>`;
+        }).join('')}</tbody></table></div>`;
+    _$('rlActions').style.display = 'flex';
+  } catch (e) { console.error(e); body.innerHTML = '<span style="color:var(--danger);">Could not load: ' + escapeHtml(e.message) + '</span>'; }
+}
+
+async function rlExecute() {
+  const from = _$('rlFrom').value.trim(), to = _$('rlTo').value;
+  const session = normaliseSession(_$('rlSession').value.trim());
+  const picked = [...document.querySelectorAll('.rl-chk:checked')].map(c => _rlRows[+c.dataset.i]);
+  if (!picked.length) return showToast('Nothing selected.', 'error');
+  if (!confirm(`Show ${picked.length} result(s) as ${to} (formerly ${from})?\n\nScores and grading are not changed. You can undo this from "Recent changes".`)) return;
+  const btn = _$('rlBtn'); btn.disabled = true;
+  try {
+    const by = _adminEmail();
+    const moves = picked.map(r => ({
+      fromId: r.id,
+      toId: resultDocId(r.studentId, to, r.session, r.term),
+      data: relabelData(r, to, by),
+      deleteOld: true,
+      hadMeta: !!r.originalClassName
+    }));
+    const { ok, skipped } = await splitFreeTargets(moves);
+    if (ok.length) {
+      await commitResultMoves(ok);
+      await db.collection('result_logs').add({
+        kind: 'relabel', fromClass: from, toClass: to, session: session || 'all',
+        pairs: ok.map(m => ({ from: m.fromId, to: m.toId, hadMeta: m.hadMeta })),
+        count: ok.length, by, at: _ts(), undone: false
+      });
+    }
+    showToast(`${ok.length} result(s) relabelled.` + (skipped.length ? ` ${skipped.length} skipped (already exist).` : ''));
+    await rlPreview();
+    loadResultLogs();
+  } catch (e) { console.error(e); showToast('Failed: ' + e.message, 'error'); }
+  finally { btn.disabled = false; }
+}
+
+// ── Recent changes + undo ────────────────────────────────────────────
+async function loadResultLogs() {
+  const el = _$('resultLogs'); if (!el) return;
+  try {
+    const snap = await db.collection('result_logs').orderBy('at', 'desc').limit(10).get();
+    _resultLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!_resultLogs.length) { el.textContent = 'No changes yet.'; return; }
+    el.innerHTML = _resultLogs.map(l => {
+      const when = l.at && l.at.toDate ? l.at.toDate().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const what = l.kind === 'relabel'
+        ? `Relabelled ${l.count} result(s): ${escapeHtml(l.fromClass)} → ${escapeHtml(l.toClass)} (${escapeHtml(l.session || '')})`
+        : `${l.mode === 'copy' ? 'Copied' : 'Moved'} ${l.count} result(s): ${escapeHtml(l.srcName || l.srcId)} → ${escapeHtml(l.dstName || l.dstId)}`;
+      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;"><div style="color:var(--text);font-weight:600;">${what}</div>
+        <div style="font-size:.78rem;">${escapeHtml(when)} · ${escapeHtml(l.by || '')}${l.undone ? ' · <strong>undone</strong>' : ''}</div></div>
+        ${l.undone ? '' : `<button class="btn btn-outline btn-sm" onclick="undoResultLog('${l.id}')">Undo</button>`}</div>`;
+    }).join('');
+  } catch (e) { console.error(e); el.textContent = 'Could not load recent changes.'; }
+}
+
+async function undoResultLog(logId) {
+  const log = _resultLogs.find(l => l.id === logId);
+  if (!log || log.undone) return;
+  if (!confirm(`Undo this change (${log.count} result(s))?\n\nAnything edited or re-created since will be left alone.`)) return;
+  try {
+    const { restored, skipped } = await revertResultLog(log);
+    await db.collection('result_logs').doc(logId).update({ undone: true, undoneAt: _ts() });
+    showToast(`Undone: ${restored} result(s) restored.` + (skipped ? ` ${skipped} skipped (changed since).` : ''));
+    loadResultLogs();
+  } catch (e) { console.error(e); showToast('Undo failed: ' + e.message, 'error'); }
+}
+
+
+// ══ GLOBAL STUDENT SEARCH (head teacher: all classes) ══
+function renderGlobalSearch() {
+  const box = document.getElementById('globalResults');
+  const grid = document.getElementById('classGrid');
+  const inp = document.getElementById('globalSearch');
+  if (!box || !inp) return;
+  const q = inp.value.trim().toLowerCase();
+  if (!q) { box.style.display = 'none'; grid.style.display = ''; return; }
+  const words = q.split(/\s+/);
+  const list = allStudents.filter(s => {
+    const hay = ((s.fullName || '') + ' ' + s.id + ' ' + (s.currentClass || '')).toLowerCase();
+    return words.every(w => hay.includes(w));
+  }).sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
+  grid.style.display = 'none';
+  box.style.display = 'block';
+  if (!list.length) { box.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted);">No student matches "' + escapeHtml(inp.value.trim()) + '".</div>'; return; }
+  const shown = list.slice(0, 100);
+  box.innerHTML = '<div style="padding:10px 20px;font-size:.8rem;color:var(--text-muted);border-bottom:1px solid var(--border);">' +
+    list.length + ' match' + (list.length !== 1 ? 'es' : '') + (list.length > 100 ? ' (showing first 100, type more to narrow)' : '') + '</div>' +
+    shown.map(s => {
+      const safeName = escapeHtml(s.fullName);
+      return `<div class="s-row">
+        <div class="s-avatar">${escapeHtml((s.fullName || '?')[0].toUpperCase())}</div>
+        <div class="s-info">
+          <div class="name">${safeName} <span style="font-size:.75rem;color:var(--text-muted);">${escapeHtml(s.gender || '')}</span></div>
+          <div class="meta">ID: ${escapeHtml(s.id)} · <a href="#" class="gs-class" data-cls="${escapeHtml(s.currentClass || '')}" style="color:var(--primary);font-weight:600;">${escapeHtml(s.currentClass || '—')}</a> · Age: ${s.age ?? '—'} · Reg: ${s.yearRegistered ?? '—'} · PIN: ${escapeHtml(s.pin || '')}</div>
+        </div>
+        <div class="s-actions">
+          <button class="btn btn-outline btn-sm gs-edit" data-id="${escapeHtml(s.id)}"><svg class="icon-svg" aria-hidden="true"><use href="#ic-edit"/></svg> Edit</button>
+          <button class="btn btn-danger btn-sm gs-del" data-id="${escapeHtml(s.id)}" data-name="${safeName}"><svg class="icon-svg" aria-hidden="true"><use href="#ic-trash"/></svg></button>
+        </div></div>`;
+    }).join('');
+  box.querySelectorAll('.gs-edit').forEach(b => b.addEventListener('click', () => openEditStudent(b.dataset.id)));
+  box.querySelectorAll('.gs-del').forEach(b => b.addEventListener('click', () => deleteStudent(b.dataset.id, b.dataset.name)));
+  box.querySelectorAll('.gs-class').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); inp.value = ''; renderGlobalSearch(); openClassStudents(a.dataset.cls);
+  }));
 }
 
 // ══ RESULTS VISIBILITY ══
