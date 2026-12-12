@@ -147,6 +147,7 @@
       <a href="notes.html" id="nav-notes"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-notes"/></svg></span> Lesson Notes</a>
       <a href="#" onclick="switchTab('review')" id="nav-review"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-chart"/></svg></span> Results Review</a>
       <a href="#" onclick="switchTab('termfix')" id="nav-termfix" style="display:none;border-left:3px solid #c8963e;"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-edit"/></svg></span> Admin Tools</a>
+      <a href="#" onclick="switchTab('bin')" id="nav-bin" style="display:none;border-left:3px solid #c0392b;"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-trash"/></svg></span> Bin</a>
     </nav>
     <div class="sidebar__footer">
       <button class="btn btn-danger btn-full btn-sm" onclick="adminLogout()"><svg class="icon-svg" aria-hidden="true"><use href="#ic-logout"/></svg> Sign Out</button>
@@ -696,12 +697,93 @@
         </div>
       </div>
 
+      <!-- ══ Student results: move to another session/term, or bin ══ -->
+      <div class="card" style="margin-bottom:18px;border-left:4px solid #2d7a4f;">
+        <div class="card-header"><h3>One Student's Results: Move or Remove</h3></div>
+        <div class="card-body">
+          <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px;">
+            Load a student's results. Change a result's <strong>Session</strong> or <strong>Term</strong> to move it (for example Term 1 saved under Term 2),
+            or tick <strong>Bin</strong> to remove it. A result is never overwritten: if the new slot already has a result, it is skipped.
+            Removed results go to the Bin and can be restored.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Student</label>
+            <input type="text" class="form-control" id="smSearch" placeholder="Search name or ID" oninput="smFill()" style="margin-bottom:6px;"/>
+            <select class="form-control" id="smStudent"><option value="">— select student —</option></select>
+          </div>
+          <button class="btn btn-accent btn-sm" onclick="smLoad()">Load results</button>
+          <div id="smBody" style="margin-top:14px;"></div>
+          <div id="smActions" style="display:none;margin-top:14px;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary" id="smMoveBtn" onclick="smMove()">Move changed results</button>
+            <button class="btn btn-danger" id="smBinBtn" onclick="smBin()">Move ticked results to the Bin</button>
+            <label style="font-size:.82rem;"><input type="checkbox" id="smRecalc" checked/> Recalculate class positions afterwards</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ Bin a class's results for one term ══ -->
+      <div class="card" style="margin-bottom:18px;border-left:4px solid var(--danger);">
+        <div class="card-header"><h3>Remove a Term's Results (to the Bin)</h3></div>
+        <div class="card-body">
+          <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px;">
+            Pick a class, session and term, then tick the students whose results for that term should go to the Bin. Nothing is ticked by default.
+          </p>
+          <div class="two-col">
+            <div class="form-group"><label class="form-label">Class</label>
+              <select class="form-control" id="cbClass"><option value="">— Select Class —</option></select></div>
+            <div class="form-group"><label class="form-label">Session</label>
+              <input type="text" class="form-control" id="cbSession" placeholder="e.g. 2025/2026"/></div>
+          </div>
+          <div class="two-col">
+            <div class="form-group"><label class="form-label">Term</label>
+              <select class="form-control" id="cbTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+            <div class="form-group"><label class="form-label">&nbsp;</label>
+              <button class="btn btn-accent" onclick="cbPreview()"><svg class="icon-svg" aria-hidden="true"><use href="#ic-search"/></svg> Show results</button></div>
+          </div>
+          <div id="cbBody" style="margin-top:8px;"></div>
+          <div id="cbActions" style="display:none;margin-top:14px;gap:12px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-danger" id="cbBtn" onclick="cbExecute()">Move ticked results to the Bin</button>
+            <label style="font-size:.82rem;"><input type="checkbox" id="cbRecalc" checked/> Recalculate class positions afterwards</label>
+          </div>
+        </div>
+      </div>
+
       <!-- ══ Recent result changes ══ -->
       <div class="card" style="margin-bottom:18px;">
         <div class="card-header"><h3>Recent changes (transfers &amp; class corrections)</h3></div>
         <div class="card-body"><div id="resultLogs" style="font-size:.88rem;color:var(--text-muted);">Loading…</div></div>
       </div>
 
+    </div>
+
+    <!-- ══ BIN (head teacher only) ══ -->
+    <div class="tab-panel" id="tab-bin">
+      <div class="page-title">
+        <h1><svg class="icon-svg" aria-hidden="true"><use href="#ic-trash"/></svg> Bin</h1>
+        <p>Everything deleted from the portal lands here. Only the head teacher can see it, restore from it, or delete from it for good.</p>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <input class="form-control" id="binSearch" placeholder="Search the bin: name, ID, class, session, term…" oninput="renderBin()" style="flex:1;min-width:220px;" autocomplete="off"/>
+            <select class="form-control" id="binType" onchange="renderBin()" style="max-width:220px;">
+              <option value="">Everything</option>
+              <option value="student">Students</option>
+              <option value="result">Results</option>
+              <option value="result_prev">Overwritten results</option>
+              <option value="announcement">Announcements</option>
+              <option value="note">Lesson notes</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="loadBin()">Refresh</button>
+          </div>
+          <div id="binCount" style="font-size:.8rem;color:var(--text-muted);margin-bottom:8px;"></div>
+          <div id="binList" style="border:1px solid var(--border);border-radius:8px;overflow:hidden;">Loading…</div>
+          <p style="font-size:.78rem;color:var(--text-muted);margin-top:12px;">
+            A deleted student is kept together with all of their results. "Overwritten results" are earlier versions that were replaced when a result was saved again.
+            The red button deletes permanently and asks you to type DELETE.
+          </p>
+        </div>
+      </div>
     </div>
 
     <!-- ══ SCHEME ══ -->
@@ -973,7 +1055,7 @@ async function init() {
         applyRoleBadge();
         // Deep link from other pages, e.g. admin.html#review
         const hashTab = location.hash.replace('#','');
-        if (hashTab && document.getElementById('tab-'+hashTab) && !(hashTab === 'termfix' && currentRole !== 'headteacher')) {
+        if (hashTab && document.getElementById('tab-'+hashTab) && !((hashTab === 'termfix' || hashTab === 'bin') && currentRole !== 'headteacher')) {
           setTimeout(() => switchTab(hashTab), 0);
         }
       } catch(e) {
@@ -1020,6 +1102,7 @@ function applyRoleBadge() {
     if (termFixNav) termFixNav.style.display = 'flex';
     const termFixMnav = document.getElementById('mnav-termfix');
     if (termFixMnav) termFixMnav.style.display = 'flex';
+    ['nav-bin', 'mnav-bin'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'flex'; });
   }
 }
 
@@ -1081,7 +1164,8 @@ function switchTab(tab) {
   if (tab === 'results') resetTermPicker();
 
   // Populate tfClass when switching to termfix
-  if (tab === 'termfix') { populateTermFixClasses(); initPromotions(); initResultTools(); }
+  if (tab === 'termfix') { populateTermFixClasses(); initPromotions(); initResultTools(); initBinTools(); }
+  if (tab === 'bin') loadBin();
   // Init review tab
   if (tab === 'review') initReviewTab();
 
@@ -1296,42 +1380,7 @@ async function saveStudent() {
   }
 }
 
-async function deleteStudent(id, name) {
-  if (!confirm(`Delete ${name}? This cannot be undone. Their results will also be permanently deleted.`)) return;
-  try {
-    // Delete student record
-    await db.collection('students').doc(id).delete();
-    // Release the name key so the name is free again
-    try {
-      const stu = allStudents.find(s => s.id === id);
-      if (stu && stu.keyId) {
-        const kr = db.collection('student_keys').doc(stu.keyId);
-        const ks = await kr.get();
-        if (ks.exists && ks.data().studentId === id) await kr.delete();
-      }
-    } catch (ke) { console.warn('key release failed', ke); }
 
-    // Delete all result documents belonging to this student
-    const snap = await db.collection('results').where('studentId', '==', id).get();
-    if (!snap.empty) {
-      const deletes = snap.docs.map(d => ({ ref: db.collection('results').doc(d.id), data: {} }));
-      // Use batch deletes in chunks
-      const CHUNK = 400;
-      for (let i = 0; i < deletes.length; i += CHUNK) {
-        const batch = db.batch();
-        deletes.slice(i, i + CHUNK).forEach(u => batch.delete(u.ref));
-        await batch.commit();
-      }
-    }
-
-    showToast(`${name} and their results deleted.`);
-    await loadAllStudents();
-    if (_activeClass) openClassStudents(_activeClass);
-  } catch(e) {
-    showToast('Error deleting student.', 'error');
-    console.error(e);
-  }
-}
 
 // ══ RESULTS — Student List ══
 async function loadResultStudents() {
@@ -1601,6 +1650,7 @@ async function commitInChunks(updates) {
 
 async function computeLowerClassStats(className, term, session, thisStudentId, thisScores, resultData) {
   const docId = `${thisStudentId}_${className}_${session}_${term}`.replace(/[\s/]/g,'_');
+  await archiveBeforeOverwrite(docId, resultData);
   await db.collection('results').doc(docId).set(resultData);
 
   const snap = await db.collection('results')
@@ -1891,6 +1941,7 @@ async function saveUpperResult() {
 
 async function computeUpperClassStats(className, term, session, thisStudentId, thisScores, resultData) {
   const docId = `${thisStudentId}_${className}_${session}_${term}`.replace(/[\s/]/g,'_');
+  await archiveBeforeOverwrite(docId, resultData);
   await db.collection('results').doc(docId).set(resultData);
 
   // All results for this class/term/session
@@ -2019,9 +2070,17 @@ async function loadAnnouncementsAdmin() {
 }
 
 async function deleteAnnouncement(id) {
-  if (!confirm('Delete this announcement?')) return;
-  await db.collection('announcements').doc(id).delete();
-  showToast('Deleted.');
+  if (!confirm('Move this announcement to the bin?')) return;
+  try {
+    const snap = await db.collection('announcements').doc(id).get();
+    if (snap.exists) {
+      const an = snap.data();
+      await moveToBin([{ kind: 'announcement', collection: 'announcements', id, data: an, className: '',
+        label: 'Announcement: ' + (an.title || id), searchText: 'announcement ' + (an.title || '') + ' ' + (an.tag || '') }],
+        { isHead: currentRole === 'headteacher' });
+    }
+    showToast('Moved to the bin.');
+  } catch (e) { console.error(e); showToast('Could not delete: ' + e.message, 'error'); }
   await loadAnnouncementsAdmin();
 }
 
@@ -3106,7 +3165,9 @@ async function revertResultLog(log) {
     const fromSnap = await db.collection('results').doc(p.from).get();
     if (fromSnap.exists) { skipped++; continue; }           // something re-created the original
     const d = { ...toSnap.data() };
-    if (log.kind === 'transfer') {
+    if (log.kind === 'retarget') {
+      d.session = p.fromSession; d.term = p.fromTerm; delete d.movedFrom; delete d.movedAt;
+    } else if (log.kind === 'transfer') {
       d.studentId = log.srcId; delete d.transferredFrom; delete d.transferredAt;
     } else { // relabel
       d.className = log.fromClass;
@@ -3432,7 +3493,9 @@ async function loadResultLogs() {
     if (!_resultLogs.length) { el.textContent = 'No changes yet.'; return; }
     el.innerHTML = _resultLogs.map(l => {
       const when = l.at && l.at.toDate ? l.at.toDate().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-      const what = l.kind === 'relabel'
+      const what = l.kind === 'retarget'
+        ? `Moved ${l.count} result(s) of ${escapeHtml(l.studentName || l.studentId)} to another session/term`
+        : l.kind === 'relabel'
         ? `Relabelled ${l.count} result(s): ${escapeHtml(l.fromClass)} → ${escapeHtml(l.toClass)} (${escapeHtml(l.session || '')})`
         : `${l.mode === 'copy' ? 'Copied' : 'Moved'} ${l.count} result(s): ${escapeHtml(l.srcName || l.srcId)} → ${escapeHtml(l.dstName || l.dstId)}`;
       return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
@@ -3493,6 +3556,423 @@ function renderGlobalSearch() {
   box.querySelectorAll('.gs-class').forEach(a => a.addEventListener('click', e => {
     e.preventDefault(); inp.value = ''; renderGlobalSearch(); openClassStudents(a.dataset.cls);
   }));
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// BIN + STUDENT RESULT TOOLS (head teacher)
+// Data-layer functions first (no DOM, testable), UI after.
+// moveToBin() / binDocId() live in firebase-config.js so notes.html can use them too.
+// ══════════════════════════════════════════════════════════════════════
+
+const BIN_KIND_NAMES = { student: 'Student', result: 'Result', result_prev: 'Overwritten result', announcement: 'Announcement', note: 'Lesson note' };
+
+function stripId(o) { const d = { ...o }; delete d.id; return d; }
+
+function resultBinItem(r, studentName, classForRules) {
+  const name = studentName || r.studentId;
+  return {
+    kind: 'result', collection: 'results', id: r.id, data: stripId(r),
+    className: classForRules || r.className,
+    label: `${name} · ${r.className} · ${r.session} · ${r.term}`,
+    searchText: `${name} ${r.studentId} ${r.className} ${r.session} ${r.term} result`
+  };
+}
+
+// Delete a student = student + every one of their results go to the bin together
+// (same bundleId). Results first, the student last, so a failure half-way never
+// leaves results without their student.
+async function binStudent(id, opts) {
+  opts = opts || {};
+  const sSnap = await db.collection('students').doc(id).get();
+  if (!sSnap.exists) throw new Error('Student not found.');
+  const s = sSnap.data();
+  const rSnap = await db.collection('results').where('studentId', '==', id).get();
+  const bundleId = `b${Date.now().toString(36)}_${id}`;
+  const items = rSnap.docs.map(d => resultBinItem({ id: d.id, ...d.data() }, s.fullName, s.currentClass));
+  items.push({
+    kind: 'student', collection: 'students', id, data: s, className: s.currentClass,
+    label: `${s.fullName} (${id}) · ${s.currentClass}`,
+    searchText: `${s.fullName} ${id} ${s.currentClass} student`
+  });
+  await moveToBin(items, { isHead: !!opts.isHead, bundleId, reason: 'student deleted' });
+  // free the name so a corrected record can be created if needed
+  if (s.keyId) {
+    try {
+      const kr = db.collection('student_keys').doc(s.keyId);
+      const ks = await kr.get();
+      if (ks.exists && ks.data().studentId === id) await kr.delete();
+    } catch (e) { console.warn('key release failed', e); }
+  }
+  return { results: rSnap.size };
+}
+
+// Saving a result form over an existing result replaces it. Keep the old version.
+const _PREV_FIELDS = ['scores', 'traits', 'activities', 'teacherRemark', 'headTeacherRemark', 'principalRemark',
+  'daysAttended', 'daysAbsent', 'schoolDays', 'conductRating', 'ageAtEndOfTerm'];
+async function archiveBeforeOverwrite(docId, newData) {
+  try {
+    const ref = db.collection('results').doc(docId);
+    const snap = await ref.get();
+    if (!snap.exists) return false;
+    const old = snap.data();
+    const changed = _PREV_FIELDS.some(f => JSON.stringify(old[f] ?? null) !== JSON.stringify(newData[f] ?? null));
+    if (!changed) return false;
+    const hasContent = Object.keys(old.scores || {}).length > 0 || old.teacherRemark || old.principalRemark;
+    if (!hasContent) return false;
+    const name = (typeof allStudents !== 'undefined' && allStudents.find(s => s.id === old.studentId)?.fullName) || old.studentId;
+    await db.collection('trash').doc(`result_prev__${docId}__${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`).set({
+      kind: 'result_prev', originalCollection: 'results', originalId: docId, data: old,
+      className: old.className || '', label: `${name} · ${old.className} · ${old.session} · ${old.term} (earlier version)`,
+      searchText: `${name} ${old.studentId} ${old.className} ${old.session} ${old.term} overwritten earlier version result`,
+      bundleId: null, reason: 'replaced by a newer save',
+      deletedBy: (auth.currentUser && auth.currentUser.email) || '', deletedAt: _ts()
+    });
+    return true;
+  } catch (e) { console.warn('could not archive earlier version', e); return false; }
+}
+
+// ── Restore ──
+// docs = trash docs [{id, kind, originalCollection, originalId, data, ...}]
+async function restoreBinDocs(docs) {
+  const out = { restored: 0, skipped: [], notes: [] };
+  const ordered = [...docs].sort((a, b) => (a.kind === 'student' ? 0 : 1) - (b.kind === 'student' ? 0 : 1));
+  for (const t of ordered) {
+    const trashRef = db.collection('trash').doc(t.id);
+    try {
+      if (t.kind === 'result_prev') {
+        const ref = db.collection('results').doc(t.originalId);
+        const cur = await ref.get();
+        const batch = db.batch();
+        if (cur.exists) {   // keep the version being replaced, so this is reversible too
+          batch.set(db.collection('trash').doc(`result_prev__${t.originalId}__${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`), {
+            kind: 'result_prev', originalCollection: 'results', originalId: t.originalId, data: cur.data(),
+            className: t.className, label: t.label.replace(/ \(earlier version\)$/, '') + ' (earlier version)',
+            searchText: t.searchText, bundleId: null, reason: 'replaced when an earlier version was restored',
+            deletedBy: _adminEmail(), deletedAt: _ts()
+          });
+        }
+        batch.set(ref, t.data);
+        batch.delete(trashRef);
+        await batch.commit();
+        out.restored++; continue;
+      }
+
+      const ref = db.collection(t.originalCollection).doc(t.originalId);
+      if ((await ref.get()).exists) { out.skipped.push(`${t.label}: something with the same ID already exists`); continue; }
+
+      if (t.kind === 'student') {
+        const base = nameKeyOf(t.data.fullName);
+        let keyId = base, claim = true;
+        const kRef = db.collection('student_keys').doc(base);
+        const kSnap = await kRef.get();
+        if (kSnap.exists) {
+          const holderId = kSnap.data().studentId;
+          const holder = await db.collection('students').doc(holderId).get();
+          if (holderId === t.originalId) claim = false;                          // already ours
+          else if (!holder.exists) { await kRef.delete(); }                      // stale key
+          else { keyId = `${base}~${t.originalId}`; out.notes.push(`${t.data.fullName} was restored, but another student with the same name already exists (${holderId}). Check they are not duplicates.`); }
+        }
+        const batch = db.batch();
+        if (claim) batch.set(db.collection('student_keys').doc(keyId), { nameKey: base, studentId: t.originalId, fullName: t.data.fullName, createdAt: _ts() });
+        batch.set(ref, { ...t.data, nameKey: base, keyId });
+        batch.delete(trashRef);
+        await batch.commit();
+      } else {
+        const batch = db.batch();
+        batch.set(ref, t.data);
+        batch.delete(trashRef);
+        await batch.commit();
+      }
+      out.restored++;
+    } catch (e) { console.error(e); out.skipped.push(`${t.label}: ${e.message}`); }
+  }
+  return out;
+}
+
+// ── Permanent delete (the ONLY place data is really destroyed) ──
+async function purgeBinDocs(docs) {
+  const CHUNK = 300;
+  for (let i = 0; i < docs.length; i += CHUNK) {
+    const batch = db.batch();
+    docs.slice(i, i + CHUNK).forEach(t => batch.delete(db.collection('trash').doc(t.id)));
+    await batch.commit();
+  }
+  return docs.length;
+}
+
+// ── Move one student's results to another session/term ──
+// rows = [{ r (result incl. id), session, term }]
+async function retargetResults(rows, studentName) {
+  const seen = new Set(), moves = [], skipped = [];
+  for (const { r, session, term } of rows) {
+    if (r.session === session && r.term === term) continue;
+    const toId = resultDocId(r.studentId, r.className, session, term);
+    if (seen.has(toId)) { skipped.push(`${r.session} ${r.term}: two results were sent to the same slot`); continue; }
+    seen.add(toId);
+    moves.push({
+      fromId: r.id, toId, deleteOld: true, fromSession: r.session, fromTerm: r.term,
+      className: r.className, cohortFrom: { className: r.className, session: r.session, term: r.term },
+      cohortTo: { className: r.className, session, term },
+      data: { ...stripId(r), session, term, movedFrom: { session: r.session, term: r.term }, movedAt: _ts() }
+    });
+  }
+  const { ok, skipped: busy } = await splitFreeTargets(moves);
+  busy.forEach(m => skipped.push(`${m.cohortFrom.session} ${m.cohortFrom.term} → ${m.cohortTo.session} ${m.cohortTo.term}: that slot already has a result`));
+  if (ok.length) {
+    await commitResultMoves(ok);
+    await db.collection('result_logs').add({
+      kind: 'retarget', studentId: rows[0].r.studentId, studentName: studentName || '',
+      pairs: ok.map(m => ({ from: m.fromId, to: m.toId, fromSession: m.fromSession, fromTerm: m.fromTerm })),
+      count: ok.length, by: _adminEmail(), at: _ts(), undone: false
+    });
+  }
+  const cohorts = [];
+  ok.forEach(m => { cohorts.push(m.cohortFrom, m.cohortTo); });
+  return { moved: ok.length, skipped, cohorts };
+}
+
+// ── Put results (by row) into the bin ──
+async function binResultRows(rows, nameOf) {
+  const items = rows.map(r => resultBinItem(r, nameOf ? nameOf(r.studentId) : r.studentId));
+  const n = await moveToBin(items, { isHead: true, reason: 'results removed by head teacher' });
+  return { moved: n, cohorts: rows.map(r => ({ className: r.className, session: r.session, term: r.term })) };
+}
+
+// Positions/averages of a class-term depend on who is in it. Recalculate, except for
+// relabelled (frozen) results whose original subject lists we must not touch.
+async function recomputeCohorts(list) {
+  const seen = new Set(), done = [], frozen = [];
+  for (const c of list) {
+    const k = `${c.className}|${c.session}|${c.term}`;
+    if (seen.has(k)) continue; seen.add(k);
+    const snap = await db.collection('results').where('className', '==', c.className)
+      .where('session', '==', c.session).where('term', '==', c.term).get();
+    if (snap.docs.some(d => d.data().originalClassName)) { frozen.push(k); continue; }
+    await recomputeClassStats(c.className, c.term, c.session);
+    done.push(k);
+  }
+  return { done, frozen };
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// UI
+// ══════════════════════════════════════════════════════════════════════
+let _bin = [];
+
+async function loadBin() {
+  if (currentRole !== 'headteacher') return;
+  const list = _$('binList'); list.textContent = 'Loading…';
+  try {
+    const snap = await db.collection('trash').orderBy('deletedAt', 'desc').limit(1000).get();
+    _bin = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderBin();
+  } catch (e) { console.error(e); list.innerHTML = '<span style="color:var(--danger);">Could not load the bin: ' + escapeHtml(e.message) + '</span>'; }
+}
+
+function binGroupOf(t) {
+  if (t.kind === 'student' && t.bundleId) return [t, ..._bin.filter(x => x.kind === 'result' && x.bundleId === t.bundleId)];
+  return [t];
+}
+
+function renderBin() {
+  const list = _$('binList'); if (!list) return;
+  const words = (_$('binSearch').value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const type = _$('binType').value;
+  const withStudent = new Set(_bin.filter(t => t.kind === 'student' && t.bundleId).map(t => t.bundleId));
+  const inBundle = {};
+  _bin.forEach(t => { if (t.kind === 'result' && t.bundleId) inBundle[t.bundleId] = (inBundle[t.bundleId] || 0) + 1; });
+
+  let rows = _bin.filter(t => !(t.kind === 'result' && t.bundleId && withStudent.has(t.bundleId)));
+  if (type) rows = rows.filter(t => t.kind === type);
+  if (words.length) rows = rows.filter(t => words.every(w => (t.searchText || '').includes(w) || (t.label || '').toLowerCase().includes(w)));
+
+  _$('binCount').textContent = `${rows.length} item${rows.length !== 1 ? 's' : ''} shown · ${_bin.length} document${_bin.length !== 1 ? 's' : ''} in the bin in total`;
+  if (!rows.length) { list.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted);">Nothing here.</div>'; return; }
+
+  list.innerHTML = rows.slice(0, 200).map(t => {
+    const when = t.deletedAt && t.deletedAt.toDate ? t.deletedAt.toDate().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    const extra = t.kind === 'student' && t.bundleId ? ` · includes ${inBundle[t.bundleId] || 0} result(s)` : '';
+    const restoreLabel = t.kind === 'result_prev' ? 'Restore this version' : 'Restore';
+    return `<div class="s-row">
+      <div class="s-avatar" style="background:${t.kind === 'student' ? 'var(--primary)' : t.kind === 'result_prev' ? '#7a5000' : 'var(--accent)'};font-size:.62rem;">${escapeHtml((BIN_KIND_NAMES[t.kind] || t.kind).slice(0, 4).toUpperCase())}</div>
+      <div class="s-info">
+        <div class="name">${escapeHtml(t.label)}</div>
+        <div class="meta">${escapeHtml(BIN_KIND_NAMES[t.kind] || t.kind)} · deleted ${escapeHtml(when)} by ${escapeHtml(t.deletedBy || 'unknown')}${escapeHtml(extra)}${t.reason ? ' · ' + escapeHtml(t.reason) : ''}</div>
+      </div>
+      <div class="s-actions">
+        <button class="btn btn-outline btn-sm bin-restore" data-id="${escapeHtml(t.id)}">${restoreLabel}</button>
+        <button class="btn btn-danger btn-sm bin-purge" data-id="${escapeHtml(t.id)}" title="Delete forever"><svg class="icon-svg" aria-hidden="true"><use href="#ic-trash"/></svg></button>
+      </div></div>`;
+  }).join('') + (rows.length > 200 ? '<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:.85rem;">Showing the first 200. Search to narrow it down.</div>' : '');
+
+  list.querySelectorAll('.bin-restore').forEach(b => b.addEventListener('click', () => binRestore(b.dataset.id)));
+  list.querySelectorAll('.bin-purge').forEach(b => b.addEventListener('click', () => binPurge(b.dataset.id)));
+}
+
+async function binRestore(tid) {
+  const t = _bin.find(x => x.id === tid); if (!t) return;
+  const group = binGroupOf(t);
+  const msg = t.kind === 'result_prev'
+    ? `Put this earlier version back?\n\n${t.label}\n\nThe version currently saved is kept in the bin, so you can switch back.`
+    : `Restore "${t.label}"${group.length > 1 ? ` together with its ${group.length - 1} result(s)` : ''}?`;
+  if (!confirm(msg)) return;
+  try {
+    const r = await restoreBinDocs(group);
+    showToast(`${r.restored} restored.` + (r.skipped.length ? ` ${r.skipped.length} could not be restored.` : ''), r.skipped.length ? 'warning' : 'success');
+    if (r.skipped.length || r.notes.length) alert([...r.notes, ...r.skipped].join('\n\n'));
+    await loadBin(); await loadAllStudents();
+  } catch (e) { console.error(e); showToast('Restore failed: ' + e.message, 'error'); }
+}
+
+async function binPurge(tid) {
+  const t = _bin.find(x => x.id === tid); if (!t) return;
+  const group = binGroupOf(t);
+  if (!confirm(`DELETE FOREVER?\n\n${t.label}${group.length > 1 ? `\n(+ ${group.length - 1} result(s) of this student)` : ''}\n\nThis cannot be undone.`)) return;
+  if (prompt('Type DELETE to confirm') !== 'DELETE') return showToast('Cancelled.', 'warning');
+  try {
+    const n = await purgeBinDocs(group);
+    showToast(`${n} document(s) permanently deleted.`);
+    await loadBin();
+  } catch (e) { console.error(e); showToast('Could not delete: ' + e.message, 'error'); }
+}
+
+// ── Student results manager: move to another session/term, or bin ──
+let _smRows = [];
+function smFill() {
+  const q = (_$('smSearch').value || '').trim().toLowerCase();
+  const sel = _$('smStudent'); const keep = sel.value;
+  const list = allStudents.filter(s => !q || (s.fullName || '').toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
+    .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')).slice(0, 80);
+  sel.innerHTML = '<option value="">— select student —</option>' + list.map(s =>
+    `<option value="${escapeHtml(s.id)}">${escapeHtml(s.fullName)} · ${escapeHtml(s.id)} · ${escapeHtml(s.currentClass || '')}</option>`).join('');
+  if (keep && list.some(s => s.id === keep)) sel.value = keep;
+}
+
+async function smLoad() {
+  const sid = _$('smStudent').value; const body = _$('smBody');
+  _$('smActions').style.display = 'none';
+  if (!sid) { body.innerHTML = ''; return showToast('Pick a student.', 'error'); }
+  body.textContent = 'Loading…';
+  try {
+    const snap = await db.collection('results').where('studentId', '==', sid).get();
+    _smRows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.session || '').localeCompare(a.session || '') || (a.className || '').localeCompare(b.className || '') || (a.term || '').localeCompare(b.term || ''));
+    if (!_smRows.length) { body.innerHTML = '<p style="color:var(--text-muted);">This student has no results.</p>'; return; }
+    body.innerHTML = `<div class="table-wrapper"><table>
+      <thead><tr><th>Bin</th><th>Class</th><th>Session</th><th>Term</th><th>Average</th></tr></thead>
+      <tbody>${_smRows.map((r, i) => `<tr>
+        <td><input type="checkbox" class="sm-bin" data-i="${i}"/></td>
+        <td>${escapeHtml(r.className)}${r.originalClassName ? ' <span style="color:var(--text-muted);font-size:.75rem;">(formerly ' + escapeHtml(r.originalClassName) + ')</span>' : ''}</td>
+        <td><input type="text" class="form-control sm-sess" data-i="${i}" value="${escapeHtml(r.session)}" style="min-width:110px;padding:6px 10px;"/></td>
+        <td><select class="form-control sm-term" data-i="${i}" style="padding:6px 10px;">${['Term 1', 'Term 2', 'Term 3'].map(t => `<option${t === r.term ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
+        <td>${r.average ?? '—'}%</td></tr>`).join('')}</tbody></table></div>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:8px;">To move a result, change its Session and/or Term. To remove one, tick Bin.</p>`;
+    _$('smActions').style.display = 'flex';
+  } catch (e) { console.error(e); body.innerHTML = '<span style="color:var(--danger);">Could not load: ' + escapeHtml(e.message) + '</span>'; }
+}
+
+function smChanges() {
+  const out = [];
+  document.querySelectorAll('.sm-sess').forEach(inp => {
+    const i = +inp.dataset.i, r = _smRows[i];
+    const session = normaliseSession(inp.value.trim());
+    const term = document.querySelector(`.sm-term[data-i="${i}"]`).value;
+    if (session && (session !== r.session || term !== r.term)) out.push({ r, session, term });
+  });
+  return out;
+}
+
+async function smAfter(cohorts) {
+  if (!_$('smRecalc').checked) return '';
+  const { done, frozen } = await recomputeCohorts(cohorts);
+  return ` Positions recalculated for ${done.length} class-term(s).` + (frozen.length ? ` ${frozen.length} left alone (relabelled results keep their original figures).` : '');
+}
+
+async function smMove() {
+  const changes = smChanges();
+  if (!changes.length) return showToast('Nothing changed. Edit a Session or Term first.', 'error');
+  const name = allStudents.find(s => s.id === _$('smStudent').value)?.fullName || '';
+  if (!confirm(`Move ${changes.length} result(s) of ${name}?\n\n` + changes.map(c => `${c.r.className}: ${c.r.session} ${c.r.term} → ${c.session} ${c.term}`).join('\n') + '\n\nYou can undo this from "Recent changes".')) return;
+  const btn = _$('smMoveBtn'); btn.disabled = true;
+  try {
+    const res = await retargetResults(changes, name);
+    const extra = res.moved ? await smAfter(res.cohorts) : '';
+    showToast(`${res.moved} moved.` + extra, res.skipped.length ? 'warning' : 'success');
+    if (res.skipped.length) alert('Not moved:\n\n' + res.skipped.join('\n'));
+    await smLoad(); loadResultLogs();
+  } catch (e) { console.error(e); showToast('Move failed: ' + e.message, 'error'); }
+  finally { btn.disabled = false; }
+}
+
+async function smBin() {
+  const rows = [...document.querySelectorAll('.sm-bin:checked')].map(c => _smRows[+c.dataset.i]);
+  if (!rows.length) return showToast('Tick the results to remove.', 'error');
+  const name = allStudents.find(s => s.id === _$('smStudent').value)?.fullName || '';
+  if (!confirm(`Move ${rows.length} result(s) of ${name} to the bin?\n\n` + rows.map(r => `${r.className} · ${r.session} · ${r.term}`).join('\n') + '\n\nYou can restore them from the Bin.')) return;
+  const btn = _$('smBinBtn'); btn.disabled = true;
+  try {
+    const res = await binResultRows(rows, () => name);
+    showToast(`${res.moved} result(s) moved to the bin.` + await smAfter(res.cohorts));
+    await smLoad();
+  } catch (e) { console.error(e); showToast('Failed: ' + e.message, 'error'); }
+  finally { btn.disabled = false; }
+}
+
+// ── Bin a class's results for one term ──
+let _cbRows = [];
+async function cbPreview() {
+  const cls = _$('cbClass').value, session = normaliseSession(_$('cbSession').value.trim()), term = _$('cbTerm').value;
+  if (!cls || !session || !term) return showToast('Choose class, session and term.', 'error');
+  _$('cbSession').value = session; _$('cbActions').style.display = 'none';
+  const body = _$('cbBody'); body.textContent = 'Loading…';
+  try {
+    const snap = await db.collection('results').where('className', '==', cls).where('session', '==', session).where('term', '==', term).get();
+    _cbRows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!_cbRows.length) { body.innerHTML = '<p style="color:var(--text-muted);">No results for that class, session and term.</p>'; return; }
+    body.innerHTML = `<div class="table-wrapper"><table><thead><tr>
+      <th><input type="checkbox" onchange="document.querySelectorAll('.cb-chk').forEach(c=>c.checked=this.checked)"/></th><th>Student</th><th>ID</th><th>Average</th></tr></thead>
+      <tbody>${_cbRows.map((r, i) => `<tr><td><input type="checkbox" class="cb-chk" data-i="${i}"/></td>
+        <td>${escapeHtml(allStudents.find(s => s.id === r.studentId)?.fullName || r.studentId)}</td><td>${escapeHtml(r.studentId)}</td><td>${r.average ?? '—'}%</td></tr>`).join('')}</tbody></table></div>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:8px;">Nothing is ticked by default. Tick the students whose ${escapeHtml(term)} result should go to the bin.</p>`;
+    _$('cbActions').style.display = 'flex';
+  } catch (e) { console.error(e); body.innerHTML = '<span style="color:var(--danger);">Could not load: ' + escapeHtml(e.message) + '</span>'; }
+}
+
+async function cbExecute() {
+  const rows = [...document.querySelectorAll('.cb-chk:checked')].map(c => _cbRows[+c.dataset.i]);
+  if (!rows.length) return showToast('Tick at least one student.', 'error');
+  if (!confirm(`Move ${rows.length} result(s) (${rows[0].className} · ${rows[0].session} · ${rows[0].term}) to the bin?\n\nYou can restore them from the Bin.`)) return;
+  const btn = _$('cbBtn'); btn.disabled = true;
+  try {
+    const res = await binResultRows(rows, id => allStudents.find(s => s.id === id)?.fullName || id);
+    let extra = '';
+    if (_$('cbRecalc').checked) { const r = await recomputeCohorts(res.cohorts); extra = ` Positions recalculated.` + (r.frozen.length ? ' Relabelled results left alone.' : ''); }
+    showToast(`${res.moved} result(s) moved to the bin.` + extra);
+    await cbPreview();
+  } catch (e) { console.error(e); showToast('Failed: ' + e.message, 'error'); }
+  finally { btn.disabled = false; }
+}
+
+function initBinTools() {
+  if (currentRole !== 'headteacher') return;
+  const sel = _$('cbClass');
+  if (sel && sel.options.length < 2) CLASSES.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+  if (_$('cbSession') && !_$('cbSession').value) _$('cbSession').value = getCurrentSession();
+  smFill();
+}
+
+// ── Deleting a student now goes through the bin ──
+async function deleteStudent(id, name) {
+  if (!confirm(`Move ${name} and all their results to the bin?\n\nThey disappear from the portal straight away. Only the head teacher can restore them or delete them permanently.`)) return;
+  try {
+    const r = await binStudent(id, { isHead: currentRole === 'headteacher' });
+    showToast(`${name} moved to the bin (${r.results} result${r.results !== 1 ? 's' : ''}).`);
+    await loadAllStudents();
+    if (_activeClass) openClassStudents(_activeClass);
+  } catch (e) {
+    console.error(e);
+    showToast('Could not delete: ' + e.message, 'error');
+  }
 }
 
 // ══ RESULTS VISIBILITY ══
@@ -3683,6 +4163,7 @@ init();
   <a onclick="switchTab('announcements')" id="mnav-ann"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-megaphone"/></svg></span>News</a>
   <a href="notes.html" id="mnav-notes"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-notes"/></svg></span>Notes</a>
   <a onclick="switchTab('termfix')" id="mnav-termfix" style="display:none"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-edit"/></svg></span>Tools</a>
+  <a onclick="switchTab('bin')" id="mnav-bin" style="display:none"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-trash"/></svg></span>Bin</a>
 </div>
 </body>
 </html>

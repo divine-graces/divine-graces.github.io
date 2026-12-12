@@ -9,8 +9,6 @@ service cloud.firestore {
     // Two roles stored in admins/{uid}:
     //   { role: "headteacher" }              → full access to everything
     //   { role: "teacher", className: "..." } → own class only
-    //
-    // Helper functions below check role and className from the admins doc.
     // ─────────────────────────────────────────────────────────────────────
 
     function adminDoc() {
@@ -37,18 +35,47 @@ service cloud.firestore {
 
     // ── students ──────────────────────────────────────────────────────────
     // Open read: login page PIN check has no Firebase Auth.
-    // Write: headteacher (any class) OR teacher (own class only).
+    //
+    // DUPLICATE PROTECTION (new):
+    //  - a student can only be CREATED together with a student_keys/{keyId}
+    //    document (same batch/transaction) whose studentId is this student.
+    //    student_keys docs can only be created, never overwritten, so a second
+    //    student with the same name key is refused by the database itself.
+    //  - an update that changes keyId must also carry a matching key doc.
+    //    Plain edits and promotions (keyId unchanged) are unaffected.
+    //
+    // If student creation ever stops working after deploying, the two
+    // "student_keys" clauses below are the only new conditions: remove them to
+    // go back to the old behaviour.
     match /students/{studentId} {
       allow read: if true;
-      // Teacher must own both the existing class AND the new class
-      // This prevents moving students out of or into their class
-      allow create: if isHeadTeacher() ||
-        isTeacherForClass(request.resource.data.currentClass);
-      allow update: if isHeadTeacher() ||
-        (isTeacherForClass(request.resource.data.currentClass) &&
-         isTeacherForClass(resource.data.currentClass));
+
+      allow create: if (isHeadTeacher() ||
+          isTeacherForClass(request.resource.data.currentClass))
+        && request.resource.data.keyId is string
+        && getAfter(/databases/$(database)/documents/student_keys/$(request.resource.data.keyId)).data.studentId == studentId;
+
+      allow update: if (isHeadTeacher() ||
+          (isTeacherForClass(request.resource.data.currentClass) &&
+           isTeacherForClass(resource.data.currentClass)))
+        && (request.resource.data.get('keyId', null) == resource.data.get('keyId', null)
+            || getAfter(/databases/$(database)/documents/student_keys/$(request.resource.data.keyId)).data.studentId == studentId);
+
+      // BIN: a teacher can only remove a student if the bin copy is written in the
+      // same batch. Nothing is ever lost by a teacher's delete.
       allow delete: if isHeadTeacher() ||
-        isTeacherForClass(resource.data.currentClass);
+        (isTeacherForClass(resource.data.currentClass) &&
+         getAfter(/databases/$(database)/documents/trash/$('student__' + studentId)).data.originalId == studentId);
+    }
+
+    // ── student_keys (new) ────────────────────────────────────────────────
+    // One doc per student name. create = claim the name (fails if it exists).
+    // No updates. Delete = release the name (student deleted or renamed).
+    match /student_keys/{keyId} {
+      allow read: if isAnyAdmin();
+      allow create: if isAnyAdmin() && request.resource.data.studentId is string;
+      allow update: if false;
+      allow delete: if isAnyAdmin();
     }
 
     // ── id_counters ───────────────────────────────────────────────────────
@@ -57,9 +84,6 @@ service cloud.firestore {
     }
 
     // ── results ───────────────────────────────────────────────────────────
-    // Open read: students view their results without Firebase Auth.
-    // Write: headteacher (any class) OR teacher (own class only).
-    // For merge writes (bulk entry), className may only be on the existing doc.
     match /results/{resultId} {
       allow read: if true;
       allow create: if isHeadTeacher() ||
@@ -67,21 +91,46 @@ service cloud.firestore {
       allow update: if isHeadTeacher() ||
         isTeacherForClass(request.resource.data.className) ||
         isTeacherForClass(resource.data.className);
+      // BIN: a teacher can only delete results of a student in their class, and only
+      // together with the bin copy (same batch).
       allow delete: if isHeadTeacher() ||
-        isTeacherForClass(resource.data.className);
+        (isTeacherForClass(get(/databases/$(database)/documents/students/$(resource.data.studentId)).data.currentClass) &&
+         getAfter(/databases/$(database)/documents/trash/$('result__' + resultId)).data.originalId == resultId);
+    }
+
+    // ── result_logs (new): transfers and class corrections, with undo ─────
+    match /result_logs/{logId} {
+      allow read, write: if isHeadTeacher();
+    }
+
+    // ── promotion_logs: the promotions tool writes here. It was missing from
+    //    the rules file that was supplied, so its undo log could not be saved.
+    match /promotion_logs/{logId} {
+      allow read, write: if isHeadTeacher();
+    }
+
+    // ── trash (the Bin) ───────────────────────────────────────────────────
+    // Only the head teacher can read, restore (update/delete) or purge.
+    // Teachers can only ADD to it, and only for their own class, which is what
+    // happens when they "delete" something. Existing bin items cannot be
+    // overwritten by teachers (create only works on a new document).
+    match /trash/{trashId} {
+      allow read: if isHeadTeacher();
+      allow create: if isHeadTeacher() ||
+        (request.resource.data.originalId is string &&
+         ((request.resource.data.kind == 'announcement' && isAnyAdmin()) ||
+          (request.resource.data.kind in ['student', 'result', 'result_prev', 'note'] &&
+           isTeacherForClass(request.resource.data.className))));
+      allow update, delete: if isHeadTeacher();
     }
 
     // ── subjects ──────────────────────────────────────────────────────────
-    // Document ID = className (e.g. "Basic 3").
-    // Write: headteacher (any) OR teacher (their class only).
     match /subjects/{className} {
       allow read: if true;
       allow write: if isHeadTeacher() || isTeacherForClass(className);
     }
 
     // ── schemes ───────────────────────────────────────────────────────────
-    // Document contains className field.
-    // Write: headteacher OR teacher for their class.
     match /schemes/{docId} {
       allow read: if true;
       allow create, update: if isHeadTeacher() ||
@@ -91,35 +140,31 @@ service cloud.firestore {
     }
 
     // ── announcements ─────────────────────────────────────────────────────
-    // Any authenticated admin (teacher or headteacher) can post and delete.
     match /announcements/{announcementId} {
       allow read: if true;
-      allow write: if isAnyAdmin();
+      allow create, update: if isAnyAdmin();
+      allow delete: if isHeadTeacher() ||
+        (isAnyAdmin() &&
+         getAfter(/databases/$(database)/documents/trash/$('announcement__' + announcementId)).data.originalId == announcementId);
     }
 
     // ── lesson_notes ──────────────────────────────────────────────────────
-    // Document contains className field.
-    // Write: headteacher OR teacher for their class.
     match /lesson_notes/{noteId} {
       allow read: if true;
       allow create, update: if isHeadTeacher() ||
         isTeacherForClass(request.resource.data.className);
       allow delete: if isHeadTeacher() ||
-        isTeacherForClass(resource.data.className);
+        (isTeacherForClass(resource.data.className) &&
+         getAfter(/databases/$(database)/documents/trash/$('note__' + noteId)).data.originalId == noteId);
     }
 
     // ── settings ──────────────────────────────────────────────────────────
-    // Results visibility. Students read to check if their class is visible.
-    // Any authenticated admin can write (teacher-specific field update is
-    // enforced in the UI; Firestore merges the single shared document).
     match /settings/{docId} {
       allow read: if true;
       allow write: if isAnyAdmin();
     }
 
     // ── admins ────────────────────────────────────────────────────────────
-    // Any authenticated admin can read (needed for role lookup).
-    // Nobody writes via client SDK — manage in Firebase Console only.
     match /admins/{adminId} {
       allow read: if isAnyAdmin();
       allow write: if false;

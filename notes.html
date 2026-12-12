@@ -131,6 +131,7 @@
       <a href="admin.html#announcements"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-megaphone"/></svg></span> Announcements</a>
       <a href="notes.html" class="active"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-notes"/></svg></span> Lesson Notes</a>
       <a href="admin.html#review"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-chart"/></svg></span> Results Review</a>
+      <a href="admin.html#bin" id="nav-bin" style="display:none;border-left:3px solid #c0392b;"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-trash"/></svg></span> Bin</a>
       <a href="admin.html#termfix" id="nav-termfix" style="display:none;border-left:3px solid #c8963e;"><span class="icon"><svg class="icon-svg" aria-hidden="true"><use href="#ic-edit"/></svg></span> Admin Tools</a>
     </nav>
     <div class="sidebar__footer">
@@ -200,7 +201,7 @@
           <div id="viewMeta" style="padding:10px 22px;border-bottom:1px solid var(--border);font-size:.78rem;color:var(--text-muted);"></div>
           <div class="note-view" id="noteViewBody"></div>
           <div class="delete-confirm" id="deleteConfirm">
-            <p><svg class="icon-svg" aria-hidden="true"><use href="#ic-info"/></svg> Delete this note? This cannot be undone.</p>
+            <p><svg class="icon-svg" aria-hidden="true"><use href="#ic-info"/></svg> Move this note to the bin? Only the head teacher can restore it.</p>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-danger btn-sm" onclick="deleteNote()">Yes, Delete</button>
               <button class="btn btn-outline btn-sm" onclick="hideDeleteConfirm()">Cancel</button>
@@ -317,7 +318,7 @@ You can also paste or drag images directly into this area."></div>
           currentRole      = data.role || 'teacher';
           currentClassName = data.className || null;
           if (currentRole === 'headteacher') {
-            ['nav-termfix','mnav-termfix'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'flex'; });
+            ['nav-termfix','mnav-termfix','nav-bin'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'flex'; });
           }
           if (currentRole === 'teacher' && !currentClassName) {
             auth.signOut(); sessionStorage.clear(); window.location.href = 'index.html'; return;
@@ -507,8 +508,13 @@ You can also paste or drag images directly into this area."></div>
   async function deleteNote() {
     if (!activeNoteId) return;
     try {
-      await db.collection('lesson_notes').doc(activeNoteId).delete();
-      showToast('Note deleted.');
+      const note = allNotes.find(x => x.id === activeNoteId);
+      if (!note) return;
+      const data = { ...note }; delete data.id;
+      await moveToBin([{ kind: 'note', collection: 'lesson_notes', id: activeNoteId, data, className: note.className || '',
+        label: `Lesson note: ${note.className} · ${note.subject} · ${note.term}`,
+        searchText: `lesson note ${note.className} ${note.subject} ${note.term}` }], { isHead: currentRole === 'headteacher' });
+      showToast('Note moved to the bin.');
       activeNoteId = null;
       await loadNotes();
       showPlaceholder();

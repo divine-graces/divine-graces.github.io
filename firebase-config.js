@@ -185,3 +185,51 @@ function showLoading(id, show) {
   const el = document.getElementById(id);
   if (el) el.style.display = show ? 'flex' : 'none';
 }
+
+// ============================================================
+// BIN — the portal never hard-deletes data.
+// moveToBin() copies each document into the `trash` collection and removes the
+// original in the SAME batch. Only the head teacher can read, restore or
+// permanently delete from `trash` (see firestore.rules).
+//
+// item = { kind, collection, id, data, className, label, searchText }
+//   kind: 'student' | 'result' | 'announcement' | 'note'
+// opts = { isHead, bundleId, reason }
+// ============================================================
+const BIN_BATCH = 8; // keeps Firestore rule look-ups per batch under the limit
+
+function binDocId(kind, id) { return `${kind}__${id}`; }
+
+async function moveToBin(items, opts) {
+  opts = opts || {};
+  const email = (auth.currentUser && auth.currentUser.email) || '';
+  const stamp = firebase.firestore.FieldValue.serverTimestamp();
+  let moved = 0;
+  for (let i = 0; i < items.length; i += BIN_BATCH) {
+    const chunk = items.slice(i, i + BIN_BATCH);
+    const batch = db.batch();
+    for (const it of chunk) {
+      let tid = binDocId(it.kind, it.id);
+      if (opts.isHead) {
+        // The head teacher may bin the same item twice (restore, edit, delete again):
+        // never overwrite an older copy, take the next free slot instead.
+        let n = 1;
+        while (n < 50 && (await db.collection('trash').doc(tid).get()).exists) {
+          n++; tid = `${binDocId(it.kind, it.id)}__${n}`;
+        }
+      }
+      const data = { ...it.data }; delete data.id;
+      batch.set(db.collection('trash').doc(tid), {
+        kind: it.kind, originalCollection: it.collection, originalId: it.id, data,
+        className: it.className || '', label: it.label || it.id,
+        searchText: String(it.searchText || it.label || it.id).toLowerCase(),
+        bundleId: opts.bundleId || null, reason: opts.reason || '',
+        deletedBy: email, deletedAt: stamp
+      });
+      batch.delete(db.collection(it.collection).doc(it.id));
+    }
+    await batch.commit();
+    moved += chunk.length;
+  }
+  return moved;
+}
