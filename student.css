@@ -1,0 +1,22 @@
+/* Look for the sign-in and student pages only. Remove the link to this file to undo. */
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
+:root{--primary:#302e2f;--primary-dk:#1c1b1c;--accent:#b84e0a;--accent-lt:#ff8128;--bg:#f6f6f5;--surface:#fff;--border:#dededc;--text:#232223;--text-muted:#5f5d5e;
+--shadow-sm:none;--shadow-md:none;--shadow-lg:none;--r:8px;--r-sm:6px;--r-lg:8px;--font-h:'Source Sans 3',Arial,sans-serif;--font-b:'Source Sans 3',Arial,sans-serif;--font-display:var(--font-h)}
+body{font-size:1.02rem}
+.btn-primary:hover,.btn-accent:hover{transform:none}
+.btn-accent:hover{background:#963f08}
+.btn:focus-visible,a:focus-visible,.login-toggle button:focus-visible{outline:3px solid var(--accent-lt);outline-offset:2px}
+.form-label,.stat-card__label{text-transform:none;letter-spacing:0;font-size:.9rem}
+.sidebar{border-top:4px solid var(--accent-lt)}
+.sidebar nav a:hover,.sidebar nav a.active{border-left-color:var(--accent-lt)}
+.stat-card{text-align:left}
+.welcome-banner{background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--accent-lt)}
+.welcome-banner::before,.welcome-banner::after{display:none}
+.welcome-banner h2{color:var(--primary)}
+.chip{background:var(--bg);border:1px solid var(--border)}
+.login-page{flex-direction:column;align-items:center;justify-content:center;background:var(--bg);padding:32px 16px;border-top:6px solid var(--accent-lt)}
+.login-left{flex:none;display:flex;padding:0 0 20px;color:var(--text)}
+.login-left img{width:88px;height:88px;border:0;box-shadow:none;margin-bottom:12px}
+.login-left h1{color:var(--primary)}
+.login-right{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:28px 24px}
+@media(max-width:768px){.login-left{display:flex}}

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css"/>
   <link rel="icon" type="image/png" href="favicon.png"/>
   <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+  <link rel="stylesheet" href="student.css"/>
 </head>
 <body>
 <!-- ══ SVG ICON SPRITE ══ -->
@@ -58,7 +59,7 @@
 
       <div class="login-toggle">
         <button class="active" id="btnStudent" onclick="switchType('student')"><svg class="icon-svg" aria-hidden="true"><use href="#ic-user"/></svg> Student</button>
-        <button id="btnAdmin" onclick="switchType('admin')"><svg class="icon-svg" aria-hidden="true"><use href="#ic-lock"/></svg> Admin</button>
+        <button id="btnAdmin" onclick="switchType('admin')"><svg class="icon-svg" aria-hidden="true"><use href="#ic-lock"/></svg> Staff</button>
       </div>
 
       <div class="error-msg" id="errorMsg"></div>
@@ -79,14 +80,14 @@
       <!-- Admin -->
       <div id="adminForm" style="display:none;">
         <div class="form-group">
-          <label class="form-label">Admin Email</label>
+          <label class="form-label">Email</label>
           <input type="email" class="form-control" id="adminEmail" placeholder="admin@divinegrace.edu.ng"/>
         </div>
         <div class="form-group">
           <label class="form-label">Password</label>
           <input type="password" class="form-control" id="adminPass" placeholder="Enter password"/>
         </div>
-        <button class="btn btn-primary btn-full btn-lg" onclick="adminLogin()">Admin Sign In</button>
+        <button class="btn btn-primary btn-full btn-lg" onclick="adminLogin()">Sign In</button>
       </div>
 
       <div style="margin-top:20px;text-align:center;font-size:.78rem;color:var(--text-muted);">
@@ -151,7 +152,7 @@
     } catch(e) {
       document.getElementById('loadingOverlay').style.display='none';
       showError(e.code==='auth/wrong-password'?'Incorrect password.':
-                e.code==='auth/user-not-found'?'Admin account not found.':
+                e.code==='auth/user-not-found'?'Staff account not found.':
                 'Login failed. Check credentials.');
     }
   }
