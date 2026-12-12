@@ -667,6 +667,7 @@
             After the class renaming, old results still show the old class name. This shows them under the new name,
             labelled <em>(formerly old name)</em>, so parents can match them to old report cards.
             Scores, positions and the grading scale they were graded under are not changed.
+            Results that were already relabelled are skipped, so running this again never mixes them with the real ones.
           </p>
           <div class="two-col">
             <div class="form-group">
@@ -3428,7 +3429,11 @@ async function rlPreview() {
     let q = db.collection('results').where('className', '==', from);
     if (session) q = q.where('session', '==', session);
     const snap = await q.get();
-    _rlRows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => terms.includes(r.term))
+    const _rlAll = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => terms.includes(r.term));
+    // Results that were already relabelled (they carry originalClassName) are left alone,
+    // otherwise they get mixed up with the results that really belong to this class.
+    const _rlSkipped = _rlAll.filter(r => r.originalClassName).length;
+    _rlRows = _rlAll.filter(r => !r.originalClassName)
       .sort((a, b) => (b.session || '').localeCompare(a.session || '') || (a.studentId || '').localeCompare(b.studentId || ''));
 
     let tq = db.collection('results').where('className', '==', to);
@@ -3436,9 +3441,10 @@ async function rlPreview() {
     const have = new Set((await tq.get()).docs.map(d => { const x = d.data(); return `${x.studentId}|${x.session}|${x.term}`; }));
     _rlRows.forEach(r => { r._conflict = have.has(`${r.studentId}|${r.session}|${r.term}`); });
 
-    if (!_rlRows.length) { body.innerHTML = '<p style="color:var(--text-muted);">No results found for that class, session and terms.</p>'; return; }
+    const _rlSkipNote = _rlSkipped ? `<p style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;">${_rlSkipped} result(s) already relabelled earlier (they show "formerly ...") were left out.</p>` : '';
+    if (!_rlRows.length) { body.innerHTML = '<p style="color:var(--text-muted);">No results found for that class, session and terms.</p>' + _rlSkipNote; return; }
     const scaleNote = _rlRows.some(r => (r.gradeScale || scaleOfClass(r.className)) !== scaleOfClass(to));
-    body.innerHTML = `
+    body.innerHTML = _rlSkipNote + `
       <div style="background:#eef6ff;border:1px solid #cce3ff;border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:.85rem;">
         These results will be shown as <strong>${escapeHtml(to)}</strong> with a note <em>(formerly ${escapeHtml(from)})</em>.
         Their scores, positions and <strong>grading scale stay exactly as they were graded</strong>${scaleNote ? ` - they will keep the ${scaleOfClass(from)}-school scale even though ${escapeHtml(to)} normally uses the ${scaleOfClass(to)}-school one` : ''}.
@@ -4171,5 +4177,6 @@ init();
 </div>
 <script src="backup.js"></script>
 <script src="current-term.js"></script>
+<script src="cleanup-results.js"></script>
 </body>
 </html>
