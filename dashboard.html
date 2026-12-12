@@ -139,6 +139,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="terms.js"></script>
 <script>
   const studentId = sessionStorage.getItem('studentId');
   if (!studentId) window.location.href = 'index.html';
@@ -224,6 +225,7 @@
     populateClassDropdown();
     const sess  = document.getElementById('selSession').value;
     const cls   = document.getElementById('selClass').value;
+    showAvailableTerms(allResults);
     const term  = document.getElementById('selTerm').value;
     const container = document.getElementById('summaryStats');
 

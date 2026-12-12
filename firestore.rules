@@ -161,7 +161,8 @@ service cloud.firestore {
     // ── settings ──────────────────────────────────────────────────────────
     match /settings/{docId} {
       allow read: if true;
-      allow write: if isAnyAdmin();
+      // Only the head teacher sets the current session and term.
+      allow write: if docId == 'current' ? isHeadTeacher() : isAnyAdmin();
     }
 
     // ── admins ────────────────────────────────────────────────────────────

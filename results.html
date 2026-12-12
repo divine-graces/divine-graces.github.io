@@ -185,6 +185,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="terms.js"></script>
 <script>
   // ── Admin print mode: detect URL params ──
   const _urlParams   = new URLSearchParams(window.location.search);
@@ -284,7 +285,7 @@
 
         // Step 3: set term
         const selTerm2 = document.getElementById('selTerm');
-        if (selTerm2) selTerm2.value = _adminTermP;
+        if (selTerm2) { selTerm2.innerHTML = ''; selTerm2.add(new Option(_adminTermP, _adminTermP)); }
 
         // Step 4: render the result now that all dropdowns are correct
         renderResult();
@@ -317,6 +318,7 @@
   function renderResult() {
     const sess = document.getElementById('selSession').value;
     const cls  = document.getElementById('selClass').value;
+    showAvailableTerms(allResults);
     const term = document.getElementById('selTerm').value;
     const r    = allResults.find(x => x.session===sess && x.className===cls && x.term===term);
 
