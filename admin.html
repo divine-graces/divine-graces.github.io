@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Admin — Divine Grace School Portal</title>
+  <title>Admin - Divine Grace School Portal</title>
   <link rel="stylesheet" href="styles.css"/>
   <style>
-    .admin-topbar{background:linear-gradient(135deg,var(--primary-dk) 0%,var(--primary) 100%);color:#fff;padding:18px 28px;border-radius:var(--r-lg);margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    .admin-topbar{background:var(--primary);color:#fff;padding:18px 28px;border-radius:var(--r-lg);margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
     .admin-topbar h2{color:#fff;margin:0;font-size:1.3rem}
     .admin-topbar p{opacity:.7;font-size:.82rem;margin:0}
     .tab-nav{display:flex;gap:4px;background:var(--border);border-radius:var(--r-sm);padding:4px;margin-bottom:24px;flex-wrap:wrap}
@@ -98,6 +98,8 @@
       text-transform: uppercase; letter-spacing: 0.5px;
     }
   </style>
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 </head>
 <body>
 <!-- ══ SVG ICON SPRITE ══ -->
@@ -152,7 +154,8 @@
     <div class="sidebar__footer">
       <button class="btn btn-danger btn-full btn-sm" onclick="adminLogout()"><svg class="icon-svg" aria-hidden="true"><use href="#ic-logout"/></svg> Sign Out</button>
     </div>
-  </aside>
+  <div style="padding:12px 20px;font-size:.75rem;"><a href="privacy.html" style="color:inherit">Privacy Policy</a><br><a href="terms.html" style="color:inherit">Terms and Conditions</a></div>
+</aside>
 
   <main class="main-content">
     <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text">Loading...</div></div>
@@ -210,7 +213,7 @@
           <div class="form-group" style="max-width:280px;margin:0;">
             <label class="form-label">Select Class</label>
             <select class="form-control" id="subjectClass" onchange="loadSubjectsForClass()">
-              <option value="">— Select Class —</option>
+              <option value="">- Select Class -</option>
             </select>
           </div>
         </div>
@@ -296,7 +299,7 @@
         <!-- Selected term banner -->
         <div id="selectedTermBanner" style="display:flex;align-items:center;justify-content:space-between;background:var(--primary);color:#fff;border-radius:var(--radius);padding:10px 18px;margin-bottom:18px;">
           <span style="font-weight:700;font-size:1rem;" id="selectedTermLabel"></span>
-          <button onclick="resetTermPicker()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 14px;border-radius:20px;cursor:pointer;font-size:0.82rem;">↩ Change Term</button>
+          <button onclick="resetTermPicker()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 14px;border-radius:6px;cursor:pointer;font-size:0.82rem;">Change Term</button>
         </div>
 
       <!-- Mode tabs -->
@@ -317,7 +320,7 @@
               <div class="form-group">
                 <label class="form-label">Class</label>
                 <select class="form-control" id="resultClass" onchange="loadResultStudents()">
-                  <option value="">— Select Class —</option>
+                  <option value="">- Select Class -</option>
                 </select>
               </div>
               <div class="form-group">
@@ -346,13 +349,13 @@
               <div class="form-group">
                 <label class="form-label">Class</label>
                 <select class="form-control" id="bulkClass" onchange="loadBulkSubjects()">
-                  <option value="">— Select Class —</option>
+                  <option value="">- Select Class -</option>
                 </select>
               </div>
               <div class="form-group">
                 <label class="form-label">Subject</label>
                 <select class="form-control" id="bulkSubject" onchange="loadBulkGrid()">
-                  <option value="">— Select Subject —</option>
+                  <option value="">- Select Subject -</option>
                 </select>
               </div>
               <div class="form-group">
@@ -415,7 +418,7 @@
             <div class="form-group" id="reviewClassGroup">
               <label class="form-label">Class</label>
               <select class="form-control" id="reviewClass" onchange="loadReview()">
-                <option value="">— Select Class —</option>
+                <option value="">- Select Class -</option>
               </select>
             </div>
             <div class="form-group">
@@ -431,7 +434,7 @@
             <div class="form-group">
               <label class="form-label">View by Subject</label>
               <select class="form-control" id="reviewSubject" onchange="renderReviewTable()">
-                <option value="">— Overall Rankings —</option>
+                <option value="">- Overall Rankings -</option>
               </select>
             </div>
           </div>
@@ -441,10 +444,10 @@
       <!-- Summary cards -->
       <div id="reviewSummary" style="display:none;margin-bottom:18px;">
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-card__value" id="rv_classAvg">—</div><div class="stat-card__label">Class Average</div></div>
-          <div class="stat-card stat-card--accent"><div class="stat-card__value" id="rv_highest">—</div><div class="stat-card__label">Highest Score</div></div>
-          <div class="stat-card"><div class="stat-card__value" id="rv_lowest">—</div><div class="stat-card__label">Lowest Score</div></div>
-          <div class="stat-card stat-card--success"><div class="stat-card__value" id="rv_passed">—</div><div class="stat-card__label">Passed</div></div>
+          <div class="stat-card"><div class="stat-card__value" id="rv_classAvg">-</div><div class="stat-card__label">Class Average</div></div>
+          <div class="stat-card stat-card--accent"><div class="stat-card__value" id="rv_highest">-</div><div class="stat-card__label">Highest Score</div></div>
+          <div class="stat-card"><div class="stat-card__value" id="rv_lowest">-</div><div class="stat-card__label">Lowest Score</div></div>
+          <div class="stat-card stat-card--success"><div class="stat-card__value" id="rv_passed">-</div><div class="stat-card__label">Passed</div></div>
         </div>
       </div>
 
@@ -452,9 +455,9 @@
       <div id="reviewSubjectBar" style="display:none;background:var(--primary);color:#fff;border-radius:var(--radius);padding:12px 20px;margin-bottom:18px;display:none;">
         <div style="display:flex;gap:32px;flex-wrap:wrap;align-items:center;">
           <span style="font-weight:700;font-size:1rem;" id="rv_subjName"></span>
-          <span>Class Avg: <strong id="rv_subjAvg">—</strong></span>
-          <span>Highest: <strong id="rv_subjHighest">—</strong></span>
-          <span>Lowest: <strong id="rv_subjLowest">—</strong></span>
+          <span>Class Avg: <strong id="rv_subjAvg">-</strong></span>
+          <span>Highest: <strong id="rv_subjHighest">-</strong></span>
+          <span>Lowest: <strong id="rv_subjLowest">-</strong></span>
         </div>
       </div>
 
@@ -481,7 +484,7 @@
       </div>
 
       <div id="reviewEmpty" style="display:none;padding:60px;text-align:center;color:var(--text-muted);">
-        <div style="font-size:3rem;margin-bottom:12px;">📊</div>
+        
         <h3>No results yet</h3>
         <p>No results have been entered for this class, term and session yet.</p>
       </div>
@@ -500,19 +503,19 @@
         <div class="card-body">
           <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:16px;">
             Select students in a class and move them to any other class (up or down).
-            Their results, IDs and PINs stay exactly as they are &mdash; old results remain under the old class in their history.
+            Their results, IDs and PINs stay exactly as they are - old results remain under the old class in their history.
           </p>
           <div class="two-col">
             <div class="form-group">
               <label class="form-label">Move FROM class</label>
               <select class="form-control" id="promoFrom" onchange="renderPromoStudents()">
-                <option value="">— Select Class —</option>
+                <option value="">- Select Class -</option>
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">Move TO class</label>
               <select class="form-control" id="promoTo" onchange="updatePromoSummary()">
-                <option value="">— Select Class —</option>
+                <option value="">- Select Class -</option>
               </select>
             </div>
           </div>
@@ -546,7 +549,7 @@
         <div class="card-header"><h3>Term Correction</h3></div>
         <div class="card-body">
           <div style="background:#fff8ec;border:1px solid #f0c070;border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:.88rem;color:#7a5000;">
-            <strong>⚠ Important:</strong> This tool moves ALL results for a class from one term to another.
+            <strong>Important:</strong> This tool moves ALL results for a class from one term to another.
             Results in the wrong term will be deleted after being copied to the correct term.
             Positions and averages will be recomputed automatically. This cannot be undone.
           </div>
@@ -555,7 +558,7 @@
             <div class="form-group">
               <label class="form-label">Class</label>
               <select class="form-control" id="tfClass">
-                <option value="">— Select Class —</option>
+                <option value="">- Select Class -</option>
               </select>
             </div>
             <div class="form-group">
@@ -567,14 +570,14 @@
             <div class="form-group">
               <label class="form-label">Wrong Term (move FROM)</label>
               <select class="form-control" id="tfFrom">
-                <option value="">— Select —</option>
+                <option value="">- Select -</option>
                 <option>Term 1</option><option>Term 2</option><option>Term 3</option>
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">Correct Term (move TO)</label>
               <select class="form-control" id="tfTo">
-                <option value="">— Select —</option>
+                <option value="">- Select -</option>
                 <option>Term 1</option><option>Term 2</option><option>Term 3</option>
               </select>
             </div>
@@ -601,7 +604,7 @@
       </div>
 
       <div id="tfEmptyState" style="display:none;padding:40px;text-align:center;color:var(--text-muted);">
-        <div style="font-size:2.5rem;margin-bottom:12px;">✓</div>
+        
         <h3>No results found</h3>
         <p>No results exist for that class, session and term combination.</p>
       </div>
@@ -634,12 +637,12 @@
             <div class="form-group">
               <label class="form-label">From (has the results now)</label>
               <input type="text" class="form-control" id="xfSrcSearch" placeholder="Search name or ID" oninput="xfFill('Src')" style="margin-bottom:6px;"/>
-              <select class="form-control" id="xfSrc"><option value="">— select student —</option></select>
+              <select class="form-control" id="xfSrc"><option value="">- select student -</option></select>
             </div>
             <div class="form-group">
               <label class="form-label">To (should have the results)</label>
               <input type="text" class="form-control" id="xfDstSearch" placeholder="Search name or ID" oninput="xfFill('Dst')" style="margin-bottom:6px;"/>
-              <select class="form-control" id="xfDst"><option value="">— select student —</option></select>
+              <select class="form-control" id="xfDst"><option value="">- select student -</option></select>
             </div>
           </div>
           <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
@@ -672,7 +675,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">Show them as</label>
-              <select class="form-control" id="rlTo"><option value="">— Select Class —</option></select>
+              <select class="form-control" id="rlTo"><option value="">- Select Class -</option></select>
             </div>
           </div>
           <div class="two-col">
@@ -709,7 +712,7 @@
           <div class="form-group">
             <label class="form-label">Student</label>
             <input type="text" class="form-control" id="smSearch" placeholder="Search name or ID" oninput="smFill()" style="margin-bottom:6px;"/>
-            <select class="form-control" id="smStudent"><option value="">— select student —</option></select>
+            <select class="form-control" id="smStudent"><option value="">- select student -</option></select>
           </div>
           <button class="btn btn-accent btn-sm" onclick="smLoad()">Load results</button>
           <div id="smBody" style="margin-top:14px;"></div>
@@ -730,7 +733,7 @@
           </p>
           <div class="two-col">
             <div class="form-group"><label class="form-label">Class</label>
-              <select class="form-control" id="cbClass"><option value="">— Select Class —</option></select></div>
+              <select class="form-control" id="cbClass"><option value="">- Select Class -</option></select></div>
             <div class="form-group"><label class="form-label">Session</label>
               <input type="text" class="form-control" id="cbSession" placeholder="e.g. 2025/2026"/></div>
           </div>
@@ -795,13 +798,13 @@
             <div class="form-group">
               <label class="form-label">Class</label>
               <select class="form-control" id="schemeClass" onchange="loadSchemeSubjects()">
-                <option value="">— Select Class —</option>
+                <option value="">- Select Class -</option>
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">Subject</label>
               <select class="form-control" id="schemeSubject" onchange="loadSchemeTopics()">
-                <option value="">— Select Subject —</option>
+                <option value="">- Select Subject -</option>
               </select>
             </div>
             <div class="form-group">
@@ -835,7 +838,7 @@
           <div class="form-group">
             <label class="form-label">Tag</label>
             <select class="form-control" id="annTag">
-              <option value="">— No Tag —</option>
+              <option value="">- No Tag -</option>
               <option>General</option><option>Academic</option><option>Event</option><option>Holiday</option><option>Urgent</option>
             </select>
           </div>
@@ -864,7 +867,7 @@
         <div class="form-group">
           <label class="form-label">Gender</label>
           <select class="form-control" id="sGender">
-            <option value="">— Select —</option>
+            <option value="">- Select -</option>
             <option>Male</option><option>Female</option>
           </select>
         </div>
@@ -885,9 +888,9 @@
       <!-- Auto-generated ID and PIN -->
       <div class="generated-box" id="generatedBox">
         <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:6px;">AUTO-GENERATED</div>
-        <div class="id-display" id="genId">—</div>
+        <div class="id-display" id="genId">-</div>
         <div style="font-size:.78rem;color:var(--text-muted);margin:4px 0 6px;">Student ID</div>
-        <div class="pin-display" id="genPin">—</div>
+        <div class="pin-display" id="genPin">-</div>
         <div style="font-size:.78rem;color:var(--text-muted);margin-top:3px;">PIN (student uses this to log in)</div>
       </div>
       <div style="display:none;" id="editIdRow">
@@ -908,7 +911,7 @@
 <div class="modal-overlay" id="lowerResultModal" style="display:none;">
   <div class="modal modal-lg">
     <div class="modal-header">
-      <h3 id="lowerResultTitle">Enter Result — Lower School</h3>
+      <h3 id="lowerResultTitle">Enter Result - Lower School</h3>
       <button class="modal-close" onclick="closeModal('lowerResultModal')"><svg class="icon-svg" aria-hidden="true"><use href="#ic-x"/></svg></button>
     </div>
     <div class="modal-body">
@@ -917,7 +920,7 @@
       <div class="two-col">
         <div class="form-group"><label class="form-label">Age at End of Term</label><input type="number" class="form-control" id="lr_age" placeholder="e.g. 8"/></div>
         <div class="form-group"><label class="form-label">Conduct Rating (1–5)</label>
-          <select class="form-control" id="lr_conduct"><option value="1">1 — Poor</option><option value="2">2 — Fair</option><option value="3">3 — Good</option><option value="4">4 — Very Good</option><option value="5" selected>5 — Excellent</option></select>
+          <select class="form-control" id="lr_conduct"><option value="1">1 - Poor</option><option value="2">2 - Fair</option><option value="3">3 - Good</option><option value="4">4 - Very Good</option><option value="5" selected>5 - Excellent</option></select>
         </div>
         <div class="form-group"><label class="form-label">Days Attended</label><input type="number" class="form-control" id="lr_daysAttended"/></div>
         <div class="form-group"><label class="form-label">Days Absent</label><input type="number" class="form-control" id="lr_daysAbsent"/></div>
@@ -958,7 +961,7 @@
 <div class="modal-overlay" id="upperResultModal" style="display:none;">
   <div class="modal modal-lg">
     <div class="modal-header">
-      <h3 id="upperResultTitle">Enter Result — Upper School</h3>
+      <h3 id="upperResultTitle">Enter Result - Upper School</h3>
       <button class="modal-close" onclick="closeModal('upperResultModal')"><svg class="icon-svg" aria-hidden="true"><use href="#ic-x"/></svg></button>
     </div>
     <div class="modal-body">
@@ -1029,7 +1032,7 @@ let studentModalStep = 'form'; // 'form' | 'confirm'
 
 // ══ ROLE STATE (set once during init, never mutated) ══
 let currentRole      = null;  // 'headteacher' | 'teacher'
-let currentClassName = null;  // e.g. 'Basic 3' — null for headteacher
+let currentClassName = null;  // e.g. 'Basic 3' - null for headteacher
 
 // ══ INIT ══
 async function init() {
@@ -1114,7 +1117,7 @@ function applyTeacherUI() {
   ['resultClass','schemeClass','sClass','subjectClass','bulkClass'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    // Replace with a locked display — single option only
+    // Replace with a locked display - single option only
     el.innerHTML = '';
     const o = document.createElement('option');
     o.value = cls; o.textContent = cls; el.appendChild(o);
@@ -1132,7 +1135,7 @@ function applyTeacherUI() {
   const schemeClassRow = document.getElementById('schemeClass')?.closest('.form-group');
   if (schemeClassRow) schemeClassRow.style.display = 'none';
 
-  // Teachers see only their own class toggle — Enable All / Disable All
+  // Teachers see only their own class toggle - Enable All / Disable All
   // are still shown but will only affect their class via renderVisibilityToggles
 
   // Students tab: skip grid, go straight to class list
@@ -1251,7 +1254,7 @@ function renderStudentList() {
     </div>`;
   }).join('');
 
-  // Safe event delegation — no inline args, no quote issues
+  // Safe event delegation - no inline args, no quote issues
   container.querySelectorAll('.edit-student-btn').forEach(btn => {
     btn.addEventListener('click', () => openEditStudent(btn.dataset.id));
   });
@@ -1382,7 +1385,7 @@ async function saveStudent() {
 
 
 
-// ══ RESULTS — Student List ══
+// ══ RESULTS - Student List ══
 async function loadResultStudents() {
   const cls = (currentRole === 'teacher') ? currentClassName : document.getElementById('resultClass').value;
   if (currentRole === 'teacher') document.getElementById('resultClass').value = cls;
@@ -1405,7 +1408,7 @@ async function loadResultStudents() {
     </div>`
   ).join('');
 
-  // Attach click handlers safely via JS — no inline args, no quote issues
+  // Attach click handlers safely via JS - no inline args, no quote issues
   container.querySelectorAll('.result-entry-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       openResultModal(btn.dataset.id, btn.dataset.class, btn.dataset.name);
@@ -1421,7 +1424,7 @@ function openResultModal(studentId, className, studentName) {
 }
 
 // ══ LOWER SCORE AUTO-DISTRIBUTION ══
-// Only for Nursery classes — when exam > 60 and CA fields are 0/empty,
+// Only for Nursery classes - when exam > 60 and CA fields are 0/empty,
 // auto-distribute: CA1=20, CA2=20, Exam=total-40 (capped at 60)
 function lsAutoDistribute(subjKey) {
   const examEl = document.getElementById(`ls_exam_${subjKey}`);
@@ -1464,11 +1467,11 @@ function lsUpdateTotal(subjKey) {
 
 // ══ LOWER RESULT MODAL ══
 async function openLowerResultModal(studentId, className, studentName) {
-  document.getElementById('lowerResultTitle').textContent = `${studentName} — ${className} Result`;
+  document.getElementById('lowerResultTitle').textContent = `${studentName} - ${className} Result`;
   invalidateSubjectsCache(className);
   const subjects = await getSubjectsForClass(className);
 
-  // Subject scores — same CA1/CA2/Exam structure as upper school
+  // Subject scores - same CA1/CA2/Exam structure as upper school
   document.getElementById('lowerScoreTitle').innerHTML =
     `<svg class="icon-svg" aria-hidden="true"><use href="#ic-book"/></svg> Subject Scores (CA1/20 + CA2/20 + Exam/60)`;
 
@@ -1577,7 +1580,7 @@ async function saveLowerResult() {
 
   if (!session) return showToast('Enter the session.','error');
 
-  // Auto-distribute before reading values — handles pre-filled scores
+  // Auto-distribute before reading values - handles pre-filled scores
   if (isNurseryOrLowerPrimary(className)) {
     subjects.forEach(s => lsAutoDistribute(sanitize(s)));
   }
@@ -1782,7 +1785,7 @@ function addUpperActivityRow(name='', rating=0) {
   div.innerHTML = `
     <input class="form-control" placeholder="Activity name" value="${name}" style="flex:1;"/>
     <div class="act-stars" data-value="${rating}">${stars}</div>
-    <button class="btn btn-sm" onclick="this.parentElement.remove()" style="color:var(--danger);padding:4px 8px;">✕</button>`;
+    <button class="btn btn-sm" onclick="this.parentElement.remove()" style="color:var(--danger);padding:4px 8px;">Remove</button>`;
   c.appendChild(div);
 }
 
@@ -1808,7 +1811,7 @@ function getUpperActivities() {
 
 // ══ UPPER RESULT MODAL ══
 async function openUpperResultModal(studentId, className, studentName) {
-  document.getElementById('upperResultTitle').textContent = `${studentName} — ${className} Result`;
+  document.getElementById('upperResultTitle').textContent = `${studentName} - ${className} Result`;
   invalidateSubjectsCache(className);
   const subjects = await getSubjectsForClass(className);
 
@@ -1871,7 +1874,7 @@ async function openUpperResultModal(studentId, className, studentName) {
         document.getElementById('ur_activitiesContainer').innerHTML = '';
       }
     } else {
-      // Fresh form — reset optional sections
+      // Fresh form - reset optional sections
       document.getElementById('ur_showCharacter').checked = false;
       document.getElementById('ur_characterSection').style.display = 'none';
       document.getElementById('ur_traitsContainer').innerHTML = '';
@@ -1995,7 +1998,7 @@ async function loadSchemeSubjects() {
   const cls = (currentRole === 'teacher') ? currentClassName : document.getElementById('schemeClass').value;
   if (currentRole === 'teacher') document.getElementById('schemeClass').value = cls;
   const sel = document.getElementById('schemeSubject');
-  sel.innerHTML='<option value="">— Select Subject —</option>';
+  sel.innerHTML='<option value="">- Select Subject -</option>';
   if (!cls) return;
   const subjects = await getSubjectsForClass(cls);
   subjects.forEach(s => { const o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o); });
@@ -2007,7 +2010,7 @@ async function loadSchemeTopics() {
   const subj = document.getElementById('schemeSubject').value;
   const term = document.getElementById('schemeTerm').value;
   if (!cls||!subj) return;
-  document.getElementById('schemeEditorTitle').textContent=`${subj} — ${term}`;
+  document.getElementById('schemeEditorTitle').textContent=`${subj} - ${term}`;
   document.getElementById('schemeEditorCard').style.display='block';
   const id = `${cls}_${subj}_${term}`.replace(/\s+/g,'_');
   try {
@@ -2023,7 +2026,7 @@ function addTopicRow(val='') {
   const c = document.getElementById('topicsContainer');
   const d = document.createElement('div');
   d.style.cssText='display:flex;gap:8px;margin-bottom:8px;';
-  d.innerHTML=`<input class="form-control" value="${val}" placeholder="Enter topic..."/><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+  d.innerHTML=`<input class="form-control" value="${val}" placeholder="Enter topic..."/><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">Remove</button>`;
   c.appendChild(d);
 }
 
@@ -2101,7 +2104,7 @@ function selectResultTerm(term) {
   // Show banner and main content, hide picker
   document.getElementById('termPickerScreen').style.display    = 'none';
   document.getElementById('resultsMainContent').style.display  = 'block';
-  document.getElementById('selectedTermLabel').textContent     = '📋  ' + term + ' — ' + session;
+  document.getElementById('selectedTermLabel').textContent     = '' + term + ' - ' + session;
 
   // Auto-load students/subjects for current mode
   const mode = document.getElementById('rmode-bulk').classList.contains('active') ? 'bulk' : 'student';
@@ -2133,7 +2136,7 @@ async function loadBulkSubjects() {
   const cls = (currentRole === 'teacher') ? currentClassName : document.getElementById('bulkClass').value;
   if (currentRole === 'teacher') document.getElementById('bulkClass').value = cls;
   const sel = document.getElementById('bulkSubject');
-  sel.innerHTML = '<option value="">— Select Subject —</option>';
+  sel.innerHTML = '<option value="">- Select Subject -</option>';
   document.getElementById('bulkGridCard').style.display  = 'none';
   document.getElementById('bulkGridEmpty').style.display = 'none';
   if (!cls) return;
@@ -2141,7 +2144,7 @@ async function loadBulkSubjects() {
   invalidateSubjectsCache(cls);
   const subjects = await getSubjectsForClass(cls);
   if (!subjects.length) {
-    sel.innerHTML = '<option value="">— No subjects set up for this class —</option>';
+    sel.innerHTML = '<option value="">- No subjects set up for this class -</option>';
     return;
   }
   subjects.forEach(s => {
@@ -2207,7 +2210,7 @@ async function loadBulkGrid() {
     const ca1  = existing.ca1  ?? '';
     const ca2  = existing.ca2  ?? '';
     const exam = existing.exam ?? '';
-    const total = (ca1!==''||ca2!==''||exam!=='') ? computeTotal(Number(ca1||0),Number(ca2||0),Number(exam||0)) : '—';
+    const total = (ca1!==''||ca2!==''||exam!=='') ? computeTotal(Number(ca1||0),Number(ca2||0),Number(exam||0)) : '-';
     const rowBg = idx % 2 === 0 ? '' : 'style="background:var(--bg);"';
     return `
       <tr ${rowBg} id="bulk-row-${s.id}">
@@ -2301,7 +2304,7 @@ async function saveBulkResults() {
       const ca2El  = document.getElementById(`bulk_ca2_${s.id}`);
       const examEl = document.getElementById(`bulk_exam_${s.id}`);
 
-      // If exam input doesn't exist, grid isn't rendered — abort entirely
+      // If exam input doesn't exist, grid isn't rendered - abort entirely
       if (!examEl) { skippedCount++; return; }
 
       // Use ca1El if it exists (not exam-only), otherwise default to 0
@@ -2331,9 +2334,9 @@ async function saveBulkResults() {
     if (writtenCount === 0) {
       showLoading('loadingOverlay', false);
       if (skippedCount > 0) {
-        showToast('Grid not loaded — select the subject first before saving.', 'error');
+        showToast('Grid not loaded - select the subject first before saving.', 'error');
       } else {
-        showToast('No scores entered — nothing to save.', 'error');
+        showToast('No scores entered - nothing to save.', 'error');
       }
       return;
     }
@@ -2480,7 +2483,7 @@ async function loadReview() {
   document.getElementById('reviewSubjectBar').style.display   = 'none';
   document.getElementById('reviewTableCard').style.display    = 'none';
   document.getElementById('reviewEmpty').style.display        = 'none';
-  document.getElementById('reviewSubject').innerHTML          = '<option value="">— Overall Rankings —</option>';
+  document.getElementById('reviewSubject').innerHTML          = '<option value="">- Overall Rankings -</option>';
   _reviewResults  = [];
   _reviewSubjects = [];
 
@@ -2536,9 +2539,9 @@ function renderReviewTable() {
     // Summary cards
     const avgs    = sorted.map(r => r.average||0);
     const passed  = sorted.filter(r => r.passFail === 'Pass').length;
-    document.getElementById('rv_classAvg').textContent  = sorted.length ? Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length)+'%' : '—';
-    document.getElementById('rv_highest').textContent   = avgs.length ? Math.max(...avgs)+'%' : '—';
-    document.getElementById('rv_lowest').textContent    = avgs.length ? Math.min(...avgs)+'%' : '—';
+    document.getElementById('rv_classAvg').textContent  = sorted.length ? Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length)+'%' : '-';
+    document.getElementById('rv_highest').textContent   = avgs.length ? Math.max(...avgs)+'%' : '-';
+    document.getElementById('rv_lowest').textContent    = avgs.length ? Math.min(...avgs)+'%' : '-';
     document.getElementById('rv_passed').textContent    = `${passed}/${sorted.length}`;
     document.getElementById('reviewSummary').style.display = 'block';
 
@@ -2550,9 +2553,9 @@ function renderReviewTable() {
       .filter(r => allStudents.find(s => s.id === r.studentId)) // skip deleted students
       .map(r => {
         const name   = escapeHtml(allStudents.find(s=>s.id===r.studentId)?.fullName || r.studentId);
-        const pos    = r.overallPosition ? `#${r.overallPosition}` : '—';
-        const avg    = r.average !== undefined ? `${r.average}%` : '—';
-        const status = r.passFail || '—';
+        const pos    = r.overallPosition ? `#${r.overallPosition}` : '-';
+        const avg    = r.average !== undefined ? `${r.average}%` : '-';
+        const status = r.passFail || '-';
         const sColor = status === 'Pass' ? 'var(--success,#1a6b3c)' : 'var(--danger,#c0392b)';
         const posColor = r.overallPosition === 1 ? '#c8963e' : 'var(--primary)';
         const session  = document.getElementById('reviewSession').value;
@@ -2572,15 +2575,15 @@ function renderReviewTable() {
       }).join('');
 
   } else {
-    // Subject view — sort by subject position
+    // Subject view - sort by subject position
     const fk = fieldKey(subjSel);
 
     // Subject summary bar
     const firstWithSubj = _reviewResults.find(r => r.subjectHighest?.[fk] !== undefined);
     document.getElementById('rv_subjName').textContent    = subjSel;
-    document.getElementById('rv_subjAvg').textContent     = firstWithSubj?.subjectClassAvg?.[fk] !== undefined ? firstWithSubj.subjectClassAvg[fk] : '—';
-    document.getElementById('rv_subjHighest').textContent = firstWithSubj?.subjectHighest?.[fk] ?? '—';
-    document.getElementById('rv_subjLowest').textContent  = firstWithSubj?.subjectLowest?.[fk]  ?? '—';
+    document.getElementById('rv_subjAvg').textContent     = firstWithSubj?.subjectClassAvg?.[fk] !== undefined ? firstWithSubj.subjectClassAvg[fk] : '-';
+    document.getElementById('rv_subjHighest').textContent = firstWithSubj?.subjectHighest?.[fk] ?? '-';
+    document.getElementById('rv_subjLowest').textContent  = firstWithSubj?.subjectLowest?.[fk]  ?? '-';
 
     // Build rows sorted by subject position
     const withScores = _reviewResults
@@ -2595,13 +2598,13 @@ function renderReviewTable() {
       .sort((a,b) => (a.sPos||999) - (b.sPos||999));
 
     document.getElementById('rv_scoreHeader').textContent  = `${subjSel} Score`;
-    document.getElementById('reviewTableTitle').textContent = `${subjSel} — Rankings`;
+    document.getElementById('reviewTableTitle').textContent = `${subjSel} - Rankings`;
     document.getElementById('reviewCount').textContent      = `${withScores.length} student${withScores.length!==1?'s':''} with scores`;
     document.getElementById('reviewSummary').style.display  = 'none';
 
     rows = withScores.map(({r, total, sPos}) => {
       const name     = escapeHtml(allStudents.find(s=>s.id===r.studentId)?.fullName || r.studentId);
-      const pos      = sPos ? `#${sPos}` : '—';
+      const pos      = sPos ? `#${sPos}` : '-';
       const {grade, comment} = getGrade(total, cls);
       const posColor = sPos === 1 ? '#c8963e' : 'var(--primary)';
       const session  = document.getElementById('reviewSession').value;
@@ -2611,7 +2614,7 @@ function renderReviewTable() {
         <td style="padding:10px 14px;text-align:center;font-weight:800;font-size:1.1rem;color:${posColor};">${pos}</td>
         <td style="padding:10px 14px;font-weight:600;">${name}</td>
         <td style="padding:10px 14px;text-align:center;font-weight:700;">${total}/100
-          <span style="font-size:.75rem;color:var(--text-muted);margin-left:4px;">${grade} — ${comment}</span>
+          <span style="font-size:.75rem;color:var(--text-muted);margin-left:4px;">${grade} - ${comment}</span>
         </td>
         <td style="padding:10px 14px;text-align:center;color:var(--text-muted);font-size:.82rem;">
           CA1: ${r.scores?.[subjSel]?.ca1||0} · CA2: ${r.scores?.[subjSel]?.ca2||0} · Exam: ${r.scores?.[subjSel]?.exam||0}
@@ -2683,7 +2686,7 @@ async function previewTermFix() {
 
     // Build preview table
     const rows = _tfResults.map((r, i) => {
-      const avg  = r.average || '—';
+      const avg  = r.average || '-';
       const name = escapeHtml(allStudents.find(s=>s.id===r.studentId)?.fullName || r.studentId);
       return `<tr>
         <td style="padding:8px 12px;text-align:center;">
@@ -2697,7 +2700,7 @@ async function previewTermFix() {
     }).join('');
 
     document.getElementById('tfPreviewTitle').textContent =
-      `${_tfResults.length} result(s) found in ${from} — tick the students to move`;
+      `${_tfResults.length} result(s) found in ${from} - tick the students to move`;
     document.getElementById('tfPreviewBody').innerHTML = `
       <table style="width:100%;border-collapse:collapse;">
         <thead>
@@ -2752,7 +2755,7 @@ async function executeTermFix() {
       const newDocId = `${r.studentId}_${cls}_${session}_${to}`.replace(/[\s/]/g, '_');
       const newData  = { ...r, term: to };
       delete newData.id;
-      // Remove old stats — they'll be recomputed
+      // Remove old stats - they'll be recomputed
       delete newData.overallPosition;
       delete newData.classAverage;
       delete newData.subjectHighest;
@@ -2774,7 +2777,7 @@ async function executeTermFix() {
     document.getElementById('tfEmptyState').querySelector('p').textContent =
       'Results successfully moved. Students can now view them under ' + to + '.';
   } catch(e) {
-    showToast('Error during move. Some results may be partially moved — check Firestore.', 'error');
+    showToast('Error during move. Some results may be partially moved - check Firestore.', 'error');
     console.error(e);
   } finally {
     btn.disabled = false;
@@ -2973,7 +2976,7 @@ function cancelTermFix() {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// ADMIN TOOLS v2 — duplicate-student protection, result transfer,
+// ADMIN TOOLS v2 - duplicate-student protection, result transfer,
 // class-name correction. Head teacher only (lives in the Admin Tools tab).
 // Data-layer functions (no DOM) are at the top so they can be tested.
 // ══════════════════════════════════════════════════════════════════════
@@ -3281,7 +3284,7 @@ async function dpScan() {
             <div style="display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--border);flex-wrap:wrap;">
               <div style="flex:1;min-width:200px;">
                 <div style="font-weight:600;font-size:.9rem;">${escapeHtml(m.fullName)} <span style="font-weight:400;color:var(--text-muted);">· ${escapeHtml(m.id)}</span></div>
-                <div style="font-size:.78rem;color:var(--text-muted);">${escapeHtml(m.currentClass || '')} · age ${m.age ?? '—'} · reg ${m.yearRegistered ?? '—'} · <strong>${m._results ?? '?'} result(s)</strong></div>
+                <div style="font-size:.78rem;color:var(--text-muted);">${escapeHtml(m.currentClass || '')} · age ${m.age ?? '-'} · reg ${m.yearRegistered ?? '-'} · <strong>${m._results ?? '?'} result(s)</strong></div>
               </div>
               <button class="btn btn-outline btn-sm" onclick="dpMerge(${gi},'${m.id}')">Merge others into this one</button>
             </div>`).join('')}
@@ -3334,7 +3337,7 @@ function xfFill(which) {
     .filter(s => !q || (s.fullName || '').toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
     .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''))
     .slice(0, 80);
-  sel.innerHTML = '<option value="">— select student —</option>' + list.map(s =>
+  sel.innerHTML = '<option value="">- select student -</option>' + list.map(s =>
     `<option value="${escapeHtml(s.id)}">${escapeHtml(s.fullName)} · ${escapeHtml(s.id)} · ${escapeHtml(s.currentClass || '')}</option>`).join('');
   if (keep && list.some(s => s.id === keep)) sel.value = keep;
 }
@@ -3368,7 +3371,7 @@ async function xfLoad() {
           <td><input type="checkbox" class="xf-chk" data-i="${i}" ${r._conflict ? 'disabled' : 'checked'}/></td>
           <td>${escapeHtml(r.session)}</td>
           <td>${escapeHtml(r.className)}${r.originalClassName ? ' <span style="color:var(--text-muted);font-size:.75rem;">(formerly ' + escapeHtml(r.originalClassName) + ')</span>' : ''}</td>
-          <td>${escapeHtml(r.term)}</td><td>${r.average ?? '—'}%</td>
+          <td>${escapeHtml(r.term)}</td><td>${r.average ?? '-'}%</td>
           <td>${r._conflict ? '<span style="color:var(--danger);font-weight:600;">Target already has this term</span>' : 'Ready'}</td></tr>`).join('')}</tbody>
       </table></div>`;
     _$('xfActions').style.display = 'flex';
@@ -3437,7 +3440,7 @@ async function rlPreview() {
     body.innerHTML = `
       <div style="background:#eef6ff;border:1px solid #cce3ff;border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:.85rem;">
         These results will be shown as <strong>${escapeHtml(to)}</strong> with a note <em>(formerly ${escapeHtml(from)})</em>.
-        Their scores, positions and <strong>grading scale stay exactly as they were graded</strong>${scaleNote ? ` — they will keep the ${scaleOfClass(from)}-school scale even though ${escapeHtml(to)} normally uses the ${scaleOfClass(to)}-school one` : ''}.
+        Their scores, positions and <strong>grading scale stay exactly as they were graded</strong>${scaleNote ? ` - they will keep the ${scaleOfClass(from)}-school scale even though ${escapeHtml(to)} normally uses the ${scaleOfClass(to)}-school one` : ''}.
       </div>
       <div class="table-wrapper"><table>
         <thead><tr><th><input type="checkbox" checked onchange="document.querySelectorAll('.rl-chk:not(:disabled)').forEach(c=>c.checked=this.checked)"/></th>
@@ -3445,7 +3448,7 @@ async function rlPreview() {
         <tbody>${_rlRows.map((r, i) => {
           const n = allStudents.find(s => s.id === r.studentId)?.fullName || r.studentId;
           return `<tr><td><input type="checkbox" class="rl-chk" data-i="${i}" ${r._conflict ? 'disabled' : 'checked'}/></td>
-            <td>${escapeHtml(n)}</td><td>${escapeHtml(r.session)}</td><td>${escapeHtml(r.term)}</td><td>${r.average ?? '—'}%</td>
+            <td>${escapeHtml(n)}</td><td>${escapeHtml(r.session)}</td><td>${escapeHtml(r.term)}</td><td>${r.average ?? '-'}%</td>
             <td>${r._conflict ? '<span style="color:var(--danger);font-weight:600;">Already a result under ' + escapeHtml(to) + '</span>' : escapeHtml(from) + ' → ' + escapeHtml(to)}</td></tr>`;
         }).join('')}</tbody></table></div>`;
     _$('rlActions').style.display = 'flex';
@@ -3544,7 +3547,7 @@ function renderGlobalSearch() {
         <div class="s-avatar">${escapeHtml((s.fullName || '?')[0].toUpperCase())}</div>
         <div class="s-info">
           <div class="name">${safeName} <span style="font-size:.75rem;color:var(--text-muted);">${escapeHtml(s.gender || '')}</span></div>
-          <div class="meta">ID: ${escapeHtml(s.id)} · <a href="#" class="gs-class" data-cls="${escapeHtml(s.currentClass || '')}" style="color:var(--primary);font-weight:600;">${escapeHtml(s.currentClass || '—')}</a> · Age: ${s.age ?? '—'} · Reg: ${s.yearRegistered ?? '—'} · PIN: ${escapeHtml(s.pin || '')}</div>
+          <div class="meta">ID: ${escapeHtml(s.id)} · <a href="#" class="gs-class" data-cls="${escapeHtml(s.currentClass || '')}" style="color:var(--primary);font-weight:600;">${escapeHtml(s.currentClass || '-')}</a> · Age: ${s.age ?? '-'} · Reg: ${s.yearRegistered ?? '-'} · PIN: ${escapeHtml(s.pin || '')}</div>
         </div>
         <div class="s-actions">
           <button class="btn btn-outline btn-sm gs-edit" data-id="${escapeHtml(s.id)}"><svg class="icon-svg" aria-hidden="true"><use href="#ic-edit"/></svg> Edit</button>
@@ -3843,7 +3846,7 @@ function smFill() {
   const sel = _$('smStudent'); const keep = sel.value;
   const list = allStudents.filter(s => !q || (s.fullName || '').toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
     .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')).slice(0, 80);
-  sel.innerHTML = '<option value="">— select student —</option>' + list.map(s =>
+  sel.innerHTML = '<option value="">- select student -</option>' + list.map(s =>
     `<option value="${escapeHtml(s.id)}">${escapeHtml(s.fullName)} · ${escapeHtml(s.id)} · ${escapeHtml(s.currentClass || '')}</option>`).join('');
   if (keep && list.some(s => s.id === keep)) sel.value = keep;
 }
@@ -3865,7 +3868,7 @@ async function smLoad() {
         <td>${escapeHtml(r.className)}${r.originalClassName ? ' <span style="color:var(--text-muted);font-size:.75rem;">(formerly ' + escapeHtml(r.originalClassName) + ')</span>' : ''}</td>
         <td><input type="text" class="form-control sm-sess" data-i="${i}" value="${escapeHtml(r.session)}" style="min-width:110px;padding:6px 10px;"/></td>
         <td><select class="form-control sm-term" data-i="${i}" style="padding:6px 10px;">${['Term 1', 'Term 2', 'Term 3'].map(t => `<option${t === r.term ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
-        <td>${r.average ?? '—'}%</td></tr>`).join('')}</tbody></table></div>
+        <td>${r.average ?? '-'}%</td></tr>`).join('')}</tbody></table></div>
       <p style="font-size:.8rem;color:var(--text-muted);margin-top:8px;">To move a result, change its Session and/or Term. To remove one, tick Bin.</p>`;
     _$('smActions').style.display = 'flex';
   } catch (e) { console.error(e); body.innerHTML = '<span style="color:var(--danger);">Could not load: ' + escapeHtml(e.message) + '</span>'; }
@@ -3932,7 +3935,7 @@ async function cbPreview() {
     body.innerHTML = `<div class="table-wrapper"><table><thead><tr>
       <th><input type="checkbox" onchange="document.querySelectorAll('.cb-chk').forEach(c=>c.checked=this.checked)"/></th><th>Student</th><th>ID</th><th>Average</th></tr></thead>
       <tbody>${_cbRows.map((r, i) => `<tr><td><input type="checkbox" class="cb-chk" data-i="${i}"/></td>
-        <td>${escapeHtml(allStudents.find(s => s.id === r.studentId)?.fullName || r.studentId)}</td><td>${escapeHtml(r.studentId)}</td><td>${r.average ?? '—'}%</td></tr>`).join('')}</tbody></table></div>
+        <td>${escapeHtml(allStudents.find(s => s.id === r.studentId)?.fullName || r.studentId)}</td><td>${escapeHtml(r.studentId)}</td><td>${r.average ?? '-'}%</td></tr>`).join('')}</tbody></table></div>
       <p style="font-size:.8rem;color:var(--text-muted);margin-top:8px;">Nothing is ticked by default. Tick the students whose ${escapeHtml(term)} result should go to the bin.</p>`;
     _$('cbActions').style.display = 'flex';
   } catch (e) { console.error(e); body.innerHTML = '<span style="color:var(--danger);">Could not load: ' + escapeHtml(e.message) + '</span>'; }
@@ -4040,7 +4043,7 @@ async function loadSubjectsForClassTeacher() {
   const card = document.getElementById('subjectManagerCard');
   if (card) card.style.display = 'block';
   const titleEl = document.getElementById('subjectManagerTitle');
-  if (titleEl) titleEl.textContent = cls + ' — Subjects';
+  if (titleEl) titleEl.textContent = cls + ' - Subjects';
   invalidateSubjectsCache(cls);
   _currentSubjects = await getSubjectsForClass(cls);
   renderSubjectList();
@@ -4052,7 +4055,7 @@ async function loadSubjectsForClass() {
   if (!cls) { card.style.display='none'; return; }
   _currentSubjectClass = cls;
   card.style.display='block';
-  document.getElementById('subjectManagerTitle').textContent = `${cls} — Subjects`;
+  document.getElementById('subjectManagerTitle').textContent = `${cls} - Subjects`;
   document.getElementById('newSubjectInput').value = '';
   invalidateSubjectsCache(cls);
   _currentSubjects = await getSubjectsForClass(cls);
@@ -4084,7 +4087,7 @@ async function addSubject() {
   if (!name) return showToast('Enter a subject name.','error');
   if (!_currentSubjectClass) return showToast('Select a class first.','error');
 
-  // Duplicate check — case-insensitive
+  // Duplicate check - case-insensitive
   const duplicate = _currentSubjects.some(s => s.toLowerCase() === name.toLowerCase());
   if (duplicate) {
     showToast(`"${name}" is already added to ${_currentSubjectClass}.`, 'error');

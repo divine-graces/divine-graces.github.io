@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Lesson Notes — Divine Grace School Admin</title>
+  <title>Lesson Notes - Divine Grace School Admin</title>
   <link rel="stylesheet" href="styles.css"/>
   <style>
     .notes-layout{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
@@ -87,6 +87,8 @@
     @media(max-width:768px){.sidebar{display:none}.admin-mobile-nav{display:flex}.main-content{padding:14px;padding-bottom:75px}}
     @media(max-width:600px){.editor-fields{grid-template-columns:1fr}}
   </style>
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 </head>
 <body>
 <!-- ══ SVG ICON SPRITE ══ -->
@@ -137,7 +139,8 @@
     <div class="sidebar__footer">
       <button class="btn btn-danger btn-full btn-sm" onclick="adminLogout()"><svg class="icon-svg" aria-hidden="true"><use href="#ic-logout"/></svg> Sign Out</button>
     </div>
-  </aside>
+  <div style="padding:12px 20px;font-size:.75rem;"><a href="privacy.html" style="color:inherit">Privacy Policy</a><br><a href="terms.html" style="color:inherit">Terms and Conditions</a></div>
+</aside>
 
   <main class="main-content">
     <div class="loading-overlay" id="loadingOverlay">
@@ -147,7 +150,7 @@
 
     <div class="page-title">
       <h1><svg class="icon-svg" aria-hidden="true"><use href="#ic-notes"/></svg> Lesson Notes</h1>
-      <p>One note per class, subject and term — admin only</p>
+      <p>One note per class, subject and term - admin only</p>
     </div>
 
     <div class="notes-layout">
@@ -190,7 +193,7 @@
         <div id="viewMode" style="display:none;">
           <div class="editor-toolbar">
             <div>
-              <h3 id="viewTitle">—</h3>
+              <h3 id="viewTitle">-</h3>
               <div style="margin-top:5px;" id="viewBadges"></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -224,19 +227,19 @@
               <div class="form-group" style="margin:0;">
                 <label class="form-label">Class</label>
                 <select class="form-control" id="noteClass" onchange="populateSubjectDropdown()">
-                  <option value="">— Select Class —</option>
+                  <option value="">- Select Class -</option>
                 </select>
               </div>
               <div class="form-group" style="margin:0;">
                 <label class="form-label">Subject</label>
                 <select class="form-control" id="noteSubject">
-                  <option value="">— Select Subject —</option>
+                  <option value="">- Select Subject -</option>
                 </select>
               </div>
               <div class="form-group" style="margin:0;">
                 <label class="form-label">Term</label>
                 <select class="form-control" id="noteTerm">
-                  <option value="">— Select Term —</option>
+                  <option value="">- Select Term -</option>
                   <option>Term 1</option><option>Term 2</option><option>Term 3</option>
                 </select>
               </div>
@@ -256,7 +259,7 @@
               <button class="fmt-btn" onclick="fmt('insertOrderedList')" title="Numbered list">1. List</button>
               <div class="fmt-sep"></div>
               <button class="fmt-btn" onclick="insertTable()" title="Insert table">⊞ Table</button>
-              <button class="fmt-btn" onclick="insertDivider()" title="Divider">— Line</button>
+              <button class="fmt-btn" onclick="insertDivider()" title="Divider">- Line</button>
               <div class="fmt-sep"></div>
               <!-- Image upload button -->
               <label class="fmt-btn fmt-btn-img" title="Insert image from device">
@@ -412,7 +415,7 @@ You can also paste or drag images directly into this area."></div>
         <div class="note-item ${n.id === activeNoteId ? 'active' : ''}" onclick="selectNote('${n.id}')">
           <div class="note-item__title">${n.className} · ${n.subject}</div>
           <div class="note-item__meta">
-            <span><svg class="icon-svg" aria-hidden="true"><use href="#ic-calendar"/></svg> ${n.term || '—'}</span>
+            <span><svg class="icon-svg" aria-hidden="true"><use href="#ic-calendar"/></svg> ${n.term || '-'}</span>
             <span><svg class="icon-svg" aria-hidden="true"><use href="#ic-clock"/></svg> ${date}</span>
           </div>
         </div>`;
@@ -446,7 +449,7 @@ You can also paste or drag images directly into this area."></div>
     activeNoteId = null;
     document.getElementById('editModeTitle').textContent = 'New Note';
     document.getElementById('noteClass').value   = '';
-    document.getElementById('noteSubject').innerHTML = '<option value="">— Select Subject —</option>';
+    document.getElementById('noteSubject').innerHTML = '<option value="">- Select Subject -</option>';
     document.getElementById('noteTerm').value    = '';
     document.getElementById('noteEditor').innerHTML = '';
     renderNoteList();
@@ -532,7 +535,7 @@ You can also paste or drag images directly into this area."></div>
     const cls  = document.getElementById('noteClass').value;
     const sel  = document.getElementById('noteSubject');
     const prev = sel.value;
-    sel.innerHTML = '<option value="">— Select Subject —</option>';
+    sel.innerHTML = '<option value="">- Select Subject -</option>';
     if (!cls) return;
     const subjects = await getSubjectsForClass(cls);
     subjects.forEach(s => {
@@ -664,7 +667,7 @@ You can also paste or drag images directly into this area."></div>
   function setupImageHandlers() {
     const editor = document.getElementById('noteEditor');
 
-    // Paste handler — intercept image items from clipboard
+    // Paste handler - intercept image items from clipboard
     editor.addEventListener('paste', async e => {
       const items = Array.from(e.clipboardData?.items || []);
       const imageItems = items.filter(item => item.type.startsWith('image/'));
@@ -685,7 +688,7 @@ You can also paste or drag images directly into this area."></div>
     });
     editor.addEventListener('dragleave', () => editor.classList.remove('drag-over'));
 
-    // Drop handler — accept image files dragged from desktop/file manager
+    // Drop handler - accept image files dragged from desktop/file manager
     editor.addEventListener('drop', async e => {
       editor.classList.remove('drag-over');
       const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));

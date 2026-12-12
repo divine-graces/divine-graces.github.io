@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Scheme of Work — Divine Grace School Portal</title>
+  <title>Scheme of Work - Divine Grace School Portal</title>
   <link rel="stylesheet" href="styles.css"/>
   <style>
     .scheme-card {
@@ -12,7 +12,7 @@
       box-shadow: var(--shadow-sm);
     }
     .scheme-card__header {
-      background: linear-gradient(135deg, var(--primary) 0%, #1d4870 100%);
+      background: var(--primary);
       color: #fff; padding: 16px 22px; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between;
     }
@@ -38,6 +38,8 @@
       text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9rem;
     }
   </style>
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 </head>
 <body>
 <!-- ══ SVG ICON SPRITE ══ -->
@@ -87,7 +89,8 @@
     <div class="sidebar__footer">
       <button class="btn btn-outline btn-full btn-sm" onclick="logout()" style="color:#fff;border-color:rgba(255,255,255,0.3);"><svg class="icon-svg" aria-hidden="true"><use href="#ic-logout"/></svg> Logout</button>
     </div>
-  </aside>
+  <div style="padding:12px 20px;font-size:.75rem;"><a href="privacy.html" style="color:inherit">Privacy Policy</a><br><a href="terms.html" style="color:inherit">Terms and Conditions</a></div>
+</aside>
 
   <main class="main-content">
     <div class="loading-overlay" id="loadingOverlay">
@@ -127,7 +130,7 @@
       const className = student.currentClass;
 
       document.getElementById('schemeSubtitle').textContent =
-        `${className} — Topics covered across all three terms`;
+        `${className} - Topics covered across all three terms`;
 
       const subjects = await getSubjectsForClass(className);
 

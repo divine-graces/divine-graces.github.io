@@ -1,5 +1,5 @@
 // ============================================================
-// DIVINE GRACE SCHOOL — Firebase Configuration
+// DIVINE GRACE SCHOOL - Firebase Configuration
 // Replace firebaseConfig with YOUR project config from:
 // Firebase Console → Project Settings → Your Apps → Web
 // ============================================================
@@ -34,7 +34,7 @@ const CLASSES = [
 ];
 
 // ============================================================
-// SUBJECTS PER CLASS — Firestore-backed (dynamic)
+// SUBJECTS PER CLASS - Firestore-backed (dynamic)
 // Stored as: subjects/{className} → { subjects: [...sorted] }
 // Managed from the Admin → Subjects tab.
 // ============================================================
@@ -187,7 +187,7 @@ function showLoading(id, show) {
 }
 
 // ============================================================
-// BIN — the portal never hard-deletes data.
+// BIN - the portal never hard-deletes data.
 // moveToBin() copies each document into the `trash` collection and removes the
 // original in the SAME batch. Only the head teacher can read, restore or
 // permanently delete from `trash` (see firestore.rules).
