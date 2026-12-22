@@ -193,6 +193,7 @@
         <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
           <h2 id="classStudentTitle" style="margin:0;font-size:1.1rem;color:var(--primary);flex:1;"></h2>
           <input class="form-control" id="searchStudents" placeholder="Search name or ID..." style="max-width:240px;" oninput="renderStudentList()"/>
+          <button class="btn btn-outline" onclick="downloadClassList()" title="Download this class's student IDs and PINs as a text file"><svg class="icon-svg" aria-hidden="true"><use href="#ic-save"/></svg> Download list</button>
           <button class="btn btn-primary" onclick="openAddStudent()"><svg class="icon-svg" aria-hidden="true"><use href="#ic-plus"/></svg> Add Student</button>
         </div>
         <div class="card" id="studentList">
@@ -1227,6 +1228,36 @@ function backToClassGrid() {
   _activeClass = '';
   document.getElementById('classGridView').style.display    = 'block';
   document.getElementById('classStudentView').style.display = 'none';
+}
+
+// Download the whole class (ignores the search box) as a plain text file: total, then
+// number, student ID, PIN and name. Text keeps PINs like 0123 intact (Excel would drop the 0).
+function downloadClassList() {
+  const cls = _activeClass;
+  const list = allStudents.filter(s => s.currentClass === cls)
+    .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
+  if (!list.length) return showToast('No students in this class.', 'error');
+  const idW = Math.max(10, ...list.map(s => String(s.id).length));
+  const noW = String(list.length).length + 1;
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const row = (no, id, pin, name) => String(no).padEnd(noW) + '  ' + String(id).padEnd(idW) + '  ' + String(pin).padEnd(4) + '  ' + name;
+  const lines = [
+    'Divine Grace School',
+    'Class: ' + cls,
+    'Total students: ' + list.length,
+    'Date: ' + date,
+    '',
+    row('No.', 'Student ID', 'PIN', 'Name'),
+    row('-'.repeat(noW), '-'.repeat(idW), '----', '----------------'),
+    ...list.map((s, i) => row(i + 1, s.id, s.pin || '-', s.fullName || ''))
+  ];
+  const d = new Date(), p2 = n => String(n).padStart(2, '0');
+  const file = `DGS ${cls} students and PINs ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.txt`.replace(/[^A-Za-z0-9 ._-]/g, '');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' }));
+  a.download = file;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
 function renderStudentList() {
@@ -3174,6 +3205,9 @@ async function revertResultLog(log) {
       d.session = p.fromSession; d.term = p.fromTerm; delete d.movedFrom; delete d.movedAt;
     } else if (log.kind === 'transfer') {
       d.studentId = log.srcId; delete d.transferredFrom; delete d.transferredAt;
+    } else if (log.kind === 'classfix') {   // Fix a Class's Results tool: put class and term back
+      d.className = p.fromClass; d.term = p.fromTerm;
+      delete d.correctedFrom; delete d.correctedAt; delete d.correctedBy;
     } else { // relabel
       d.className = log.fromClass;
       if (!p.hadMeta) { delete d.originalClassName; delete d.gradeScale; }
@@ -3505,6 +3539,8 @@ async function loadResultLogs() {
       const when = l.at && l.at.toDate ? l.at.toDate().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
       const what = l.kind === 'retarget'
         ? `Moved ${l.count} result(s) of ${escapeHtml(l.studentName || l.studentId)} to another session/term`
+        : l.kind === 'classfix'
+        ? `Auto-corrected ${l.count} result(s) of ${escapeHtml(l.cls || '')}`
         : l.kind === 'relabel'
         ? `Relabelled ${l.count} result(s): ${escapeHtml(l.fromClass)} → ${escapeHtml(l.toClass)} (${escapeHtml(l.session || '')})`
         : `${l.mode === 'copy' ? 'Copied' : 'Moved'} ${l.count} result(s): ${escapeHtml(l.srcName || l.srcId)} → ${escapeHtml(l.dstName || l.dstId)}`;
@@ -4178,6 +4214,7 @@ init();
 <script src="backup.js"></script>
 <script src="current-term.js"></script>
 <script src="cleanup-results.js"></script>
-<script src="fix-results.js"></script>
+<script src="fix-class-results.js"></script>
+<script src="tools-menu.js"></script>
 </body>
 </html>
