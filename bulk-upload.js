@@ -179,7 +179,7 @@
         kind: 'bulkimport', at: firebase.firestore.FieldValue.serverTimestamp(), by: auth.currentUser.email || '',
         count: writes.length, mode: 'move', srcName: `Spreadsheet ${fileName}`, dstName: `${cls}, ${session} ${term}`,
         cls, term, session, pairs: [],
-        items: writes.map(w => ({ id: w.id, before: w.before, written: w.doc.scores }))
+        items: writes.map(w => ({ id: w.id, before: w.before, written: w.doc }))
       });
       if (adding.length) {
         invalidateSubjectsCache(cls);
@@ -196,6 +196,20 @@
     finally { showLoading('loadingOverlay', false); if ($('buApply')) $('buApply').disabled = false; }
   }
 
+  function unmerge(current, before, written) {
+    const next = { ...current, scores: { ...current.scores } };
+    Object.keys(written.scores).forEach(k => {
+      if (before?.scores?.[k]) next.scores[k] = before.scores[k]; else delete next.scores[k];
+    });
+    Object.values(EXTRA).forEach(f => {
+      if (!(f in written) || stable(current[f]) !== stable(written[f])) return;
+      if (before && f in before) next[f] = before[f]; else delete next[f];
+    });
+    const has = v => v && (typeof v === 'object' ? Object.keys(v).length > 0 : true);
+    const empty = !has(next.scores) && ![...Object.values(EXTRA), 'traits', 'activities'].some(f => has(next[f]));
+    return !before && empty ? null : next;
+  }
+
   // Lets the existing "Recent changes" Undo button reverse an upload.
   const originalRevert = window.revertResultLog;
   window.revertResultLog = async function (log) {
@@ -205,8 +219,10 @@
       const ref = db.collection('results').doc(it.id);
       const snap = await ref.get();
       const now = snap.exists ? snap.data().scores || {} : null;
-      if (!now || Object.keys(it.written).some(k => stable(now[k]) !== stable(it.written[k]))) { skipped++; continue; }
-      if (it.before) await ref.set(it.before); else await ref.delete();
+      if (!now || Object.keys(it.written.scores).some(k => stable(now[k]) !== stable(it.written.scores[k]))) { skipped++; continue; }
+      // Reverse only what the upload wrote, so anything entered afterwards stays.
+      const next = unmerge(snap.data(), it.before, it.written);
+      if (next) await ref.set(next); else await ref.delete();
       restored++;
     }
     await recomputeClassStats(log.cls, log.term, log.session);
@@ -214,6 +230,7 @@
   };
 
   window._bulkParse = parse;
+  window._bulkUnmerge = unmerge;
   window._bulkMatch = matchSubject;
   card();
 })();
