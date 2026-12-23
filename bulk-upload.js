@@ -17,7 +17,9 @@
     ['cca', 'culturalandcreativearts', 'culturalandcreativeart', 'culturalcreativearts', 'culturalcreativeart'],
     ['basictech', 'basictechnology'], ['agric', 'agricscience', 'agriculturalscience'],
     ['homeeconomics', 'homeecons', 'homeec'], ['civic', 'civiceducation'], ['business', 'businessstudies'],
-    ['literature', 'literatureinenglish']];
+    ['literature', 'literatureinenglish'], ['spelling', 'spellings'], ['handwriting', 'handwritting'],
+    ['vocationalstudies', 'vocationalaptitude', 'vocationalstudiesaptitude', 'vocationalaptitudevocationalstudies'],
+    ['verbalreasoning', 'verbal'], ['quantitativereasoning', 'quantitative']];
   const ADD = '+add:';
   function matchSubject(name, list) {
     const exact = list.find(x => norm(x) === norm(name));
@@ -32,21 +34,30 @@
     const h = rows.findIndex(r => r.some(c => norm(c) === 'ca1'));
     if (h < 1) throw new Error('No "CA 1" heading row found.');
     const top = rows[h - 1], sub = rows[h];
-    let nameCol = -1, idCol = -1; const subjects = [], extras = [];
+    let nameCol = -1, idCol = -1; const subjects = [], extras = [], assumed = [], unread = [];
     for (let c = 0; c < Math.max(top.length, sub.length); c++) {
       const t = norm(top[c]);
       if (t === 'studentname' || t === 'name') nameCol = c;
       else if (t === 'studentid' || t === 'id') idCol = c;
       else if (EXTRA[t]) extras.push({ col: c, field: EXTRA[t] });
+      const name = String(top[c] || '').trim();
+      // A subject heading over four empty sub-headings: read it as CA 1, CA 2, Exam, Total and say so.
+      const bare = name && !EXTRA[t] && !['sn', 'studentname', 'name', 'studentid', 'id', 'average', 'total', 'position'].includes(t) &&
+        [0, 1, 2, 3].every(k => !norm(sub[c + k])) && [1, 2, 3].every(k => !norm(top[c + k]));
       if (norm(sub[c]) === 'ca1') {
-        if (norm(sub[c + 1]) !== 'ca2' || norm(sub[c + 2]) !== 'exam') throw new Error('Expected CA 1, CA 2, Exam under ' + top[c]);
-        subjects.push({ name: String(top[c] || '').trim(), col: c });
+        if (norm(sub[c + 1]) !== 'ca2' || norm(sub[c + 2]) !== 'exam') throw new Error('Expected CA 1, CA 2, Exam under ' + name);
+        subjects.push({ name, col: c });
+      } else if (bare) {
+        subjects.push({ name, col: c });
+        assumed.push(name);
+      } else if (name && !EXTRA[t] && !['sn', 'studentname', 'name', 'studentid', 'id', 'average', 'total', 'position'].includes(t)) {
+        unread.push(name);
       }
     }
     if (nameCol < 0 && idCol < 0) throw new Error('No Student Name or Student ID column.');
     const students = rows.slice(h + 1).map(r => ({ r, name: String(r[nameCol] || '').trim(), id: String(r[idCol] || '').trim() }))
       .filter(s => s.name || s.id);
-    return { subjects, extras, students };
+    return { subjects, extras, students, assumed, unread };
   }
 
   function card() {
@@ -119,7 +130,9 @@
         `<td><select class="form-control" data-stu="${i}">${options(pupils.map(p => [p.id, `${p.fullName} (${p.id})`]), hits.length === 1 ? hits[0].id : '')}</select></td></tr>`;
     }).join('');
     const table = (a, b, rows) => `<div class="table-wrapper"><table><thead><tr><th>${a}</th><th>${b}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-    $('buBody').innerHTML = '<h4>Subjects</h4>' + table('In sheet', 'In portal', subjectRows) +
+    const warn = (label, names) => names.length ? `<p style="color:var(--danger)">${label}: ${names.map(esc).join(', ')}</p>` : '';
+    $('buBody').innerHTML = warn('No CA/Exam headings, so read as CA 1, CA 2, Exam in that order. Check these', data.assumed) +
+      warn('Columns NOT read', data.unread) + '<h4>Subjects</h4>' + table('In sheet', 'In portal', subjectRows) +
       '<h4 style="margin-top:14px">Students</h4>' + table('In sheet', 'In portal', studentRows) +
       '<button type="button" class="btn btn-primary" id="buApply" style="margin-top:12px">Apply</button>';
     $('buApply').onclick = apply;
