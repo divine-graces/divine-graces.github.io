@@ -101,6 +101,7 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
   <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
   <link rel="stylesheet" href="admin.css"/>
+<style>body:not(.is-head) .head-only{display:none !important}</style>
 </head>
 <body>
 <!-- ══ SVG ICON SPRITE ══ -->
@@ -193,7 +194,7 @@
         <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
           <h2 id="classStudentTitle" style="margin:0;font-size:1.1rem;color:var(--primary);flex:1;"></h2>
           <input class="form-control" id="searchStudents" placeholder="Search name or ID..." style="max-width:240px;" oninput="renderStudentList()"/>
-          <button class="btn btn-outline" onclick="downloadClassList()" title="Download this class's student IDs and PINs as a text file"><svg class="icon-svg" aria-hidden="true"><use href="#ic-save"/></svg> Download list</button>
+          <button class="btn btn-outline head-only" onclick="downloadClassList()" title="Download this class's student IDs and PINs as a text file"><svg class="icon-svg" aria-hidden="true"><use href="#ic-save"/></svg> Download list</button>
           <button class="btn btn-primary" onclick="openAddStudent()"><svg class="icon-svg" aria-hidden="true"><use href="#ic-plus"/></svg> Add Student</button>
         </div>
         <div class="card" id="studentList">
@@ -893,8 +894,8 @@
         <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:6px;">AUTO-GENERATED</div>
         <div class="id-display" id="genId">-</div>
         <div style="font-size:.78rem;color:var(--text-muted);margin:4px 0 6px;">Student ID</div>
-        <div class="pin-display" id="genPin">-</div>
-        <div style="font-size:.78rem;color:var(--text-muted);margin-top:3px;">PIN (student uses this to log in)</div>
+        <div class="pin-display head-only" id="genPin">-</div>
+        <div class="head-only" style="font-size:.78rem;color:var(--text-muted);margin-top:3px;">PIN (student uses this to log in)</div>
       </div>
       <div style="display:none;" id="editIdRow">
         <div class="form-group" style="margin-top:12px;">
@@ -905,7 +906,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('studentModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveStudent()" id="saveStudentBtn">Preview ID &amp; PIN →</button>
+      <button class="btn btn-primary" onclick="saveStudent()" id="saveStudentBtn">Preview ID →</button>
     </div>
   </div>
 </div>
@@ -1050,6 +1051,7 @@ async function init() {
 
         const data = adminDoc.data();
         currentRole      = data.role || 'teacher';
+        document.body.classList.toggle('is-head', currentRole === 'headteacher');
         currentClassName = data.className || null;
 
         // Validate teacher has a className
@@ -1233,6 +1235,7 @@ function backToClassGrid() {
 // Download the whole class (ignores the search box) as a plain text file: total, then
 // number, student ID, PIN and name. Text keeps PINs like 0123 intact (Excel would drop the 0).
 function downloadClassList() {
+  if (currentRole !== 'headteacher') return;
   const cls = _activeClass;
   const list = allStudents.filter(s => s.currentClass === cls)
     .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
@@ -1278,7 +1281,7 @@ function renderStudentList() {
       <div class="s-avatar">${(s.fullName||'?')[0].toUpperCase()}</div>
       <div class="s-info">
         <div class="name">${safeName} <span style="font-size:.75rem;color:var(--text-muted);">${escapeHtml(s.gender||'')}</span></div>
-        <div class="meta">ID: ${s.id} · Age: ${s.age} · Reg: ${s.yearRegistered} · PIN: ${s.pin}</div>
+        <div class="meta">ID: ${s.id} · Age: ${s.age} · Reg: ${s.yearRegistered} ${currentRole === 'headteacher' ? '· PIN: ' + s.pin : ''}</div>
       </div>
       <div class="s-actions">
         <button class="btn btn-outline btn-sm edit-student-btn" data-id="${s.id}"><svg class="icon-svg" aria-hidden="true"><use href="#ic-edit"/></svg> Edit</button>
@@ -1305,7 +1308,7 @@ function openAddStudent() {
   document.getElementById('sGender').value='';
   document.getElementById('generatedBox').style.display='none';
   document.getElementById('editIdRow').style.display='none';
-  document.getElementById('saveStudentBtn').textContent='Preview ID & PIN →';
+  document.getElementById('saveStudentBtn').textContent='Preview ID →';
 
   // For teacher: lock class to their own class
   if (currentRole === 'teacher') {
@@ -1406,7 +1409,7 @@ async function saveStudent() {
       allowSameName: window._allowSameNameFor === nameKeyOf(name)
     });
     window._allowSameNameFor = null;
-    showToast(`${name} added! ID: ${newId} · PIN: ${pin}`);
+    showToast(`${name} added! ID: ${newId}${currentRole === 'headteacher' ? ' · PIN: ' + pin : ''}`);
     closeModal('studentModal');
     await loadAllStudents();
     if (_activeClass) openClassStudents(_activeClass);

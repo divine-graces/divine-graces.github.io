@@ -247,3 +247,29 @@
   window._bulkMatch = matchSubject;
   card();
 })();
+
+// Admin Tools: copyable list of names, IDs and PINs for one class.
+(function () {
+  const tab = document.getElementById('tab-termfix');
+  if (!tab) return;
+  const box = document.createElement('div');
+  box.className = 'card';
+  box.style.marginBottom = '18px';
+  box.innerHTML = '<div class="card-header"><h3>Login Details</h3></div><div class="card-body">' +
+    `<select class="form-control" id="ldClass"><option value="">Select class</option>${CLASSES.map(c => `<option>${c}</option>`).join('')}</select>` +
+    '<textarea class="form-control" id="ldText" rows="12" readonly style="margin:10px 0"></textarea>' +
+    '<button type="button" class="btn btn-primary" id="ldCopy">Copy all</button></div>';
+  tab.appendChild(box);
+  const select = box.querySelector('#ldClass'), text = box.querySelector('#ldText');
+  select.onchange = () => {
+    const list = allStudents.filter(s => s.currentClass === select.value)
+      .sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+    text.value = list.map(s => `Name: ${s.fullName || ''} ID: ${s.id} PIN: ${s.pin || '-'}`).join('\n');
+    if (select.value && !list.length) text.value = 'No students in this class.';
+  };
+  box.querySelector('#ldCopy').onclick = async () => {
+    if (!text.value) return showToast('Select a class first.', 'error');
+    try { await navigator.clipboard.writeText(text.value); showToast('Copied.'); }
+    catch (e) { text.select(); showToast('Press and hold the list to copy.', 'error'); }
+  };
+})();
